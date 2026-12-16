@@ -1,0 +1,14 @@
+services:
+  api:
+    build: ./backend
+    env_file: ./backend/.env
+    ports: ["8000:8000"]
+    restart: unless-stopped
+  web:
+    image: nginx:alpine
+    ports: ["8080:80"]
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./config.js:/usr/share/nginx/html/config.js:ro
+      - ./assets:/usr/share/nginx/html/assets:ro
+    depends_on: [api]

@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kaavadi Employee ID Card</title>
+<meta name="description" content="Customisable employee ID card generator for Kaavadi Quick Express Delivery with live QR code, barcode, AI assistant and print-ready PDF.">
+<meta name="keywords" content="employee ID card, ID card generator, QR code, barcode, badge generator, delivery, Kaavadi, AI assistant, RAG, agentic AI">
+<meta name="theme-color" content="#424661">
+<meta property="og:title" content="Kaavadi ID Studio"><meta property="og:description" content="Employee ID card generator with AI assistant, QR and barcode."><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23424661'/%3E%3Ctext x='32' y='45' font-size='38' font-weight='700' text-anchor='middle' fill='white' font-family='Arial'%3EK%3C/text%3E%3C/svg%3E">
+<script src="config.js"></script>
 <script src="assets/qrcode.min.js"></script>
 <style>
 @page{size:54mm 85.6mm;margin:0}
@@ -42,13 +48,27 @@ button.alt{background:#14172b;border:1px solid #2c3050}
 .idp b{background:#eceef6;color:#424661;border-radius:6px;padding:0 16px;height:22px;line-height:22px;font-size:11px}
 .sig{left:36px;top:452px;width:90px;border-top:1px solid #dfe2f0;padding-top:2px;font-size:6.5px;color:#dfe2f0;text-align:center}
 .web{right:36px;top:446px;font-size:8px;color:#dfe2f0}
-@media print{body{background:#fff}.controls{display:none}.stage{display:block;padding:0}
+
+.site{position:sticky;top:0;z-index:9;background:rgba(11,13,24,.94);border-bottom:1px solid #2c3050;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;flex-wrap:wrap;gap:8px}
+.site b{font-size:15px;color:#fff}.site nav a{color:#9aa0bd;margin-left:14px;font-size:13px;text-decoration:none}
+.sec{max-width:720px;margin:0 auto;padding:28px 16px;border-top:1px solid #2c3050}.sec h2{font-size:18px;margin:0 0 4px;color:#fff}.sec p.sub{margin:0 0 14px;color:#9aa0bd;font-size:13px}
+.chat{background:#0c1020;border:1px solid #2c3050;border-radius:12px;padding:10px;height:260px;overflow:auto;font-size:14px}
+.msg{padding:8px 10px;border-radius:10px;margin-bottom:8px;white-space:pre-wrap}.msg.u{background:#424661;color:#fff;margin-left:30px}.msg.a{background:#14172b;margin-right:30px}.msg small{display:block;color:#9aa0bd;margin-top:4px;font-size:11px}
+.row2{display:flex;gap:8px;margin-top:10px}.row2 input,.row2 select{flex:1;min-width:0}select{background:#14172b;border:1px solid #2c3050;color:#fff;border-radius:8px;padding:9px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips button{background:#14172b;border:1px solid #2c3050;font-size:12px;padding:6px 10px}
+.pc div{padding:7px 0;border-bottom:1px solid #2c3050;font-size:13px}.ok{color:#4ade80}.no{color:#f87171}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.feat div{background:#14172b;border:1px solid #2c3050;border-radius:10px;padding:12px;font-size:13px;color:#c9cde0}.feat b{display:block;color:#fff;margin-bottom:3px}
+.badge{font-size:11px;border:1px solid #2c3050;border-radius:99px;padding:2px 10px;color:#9aa0bd}
+footer.site-f{border-top:1px solid #2c3050;text-align:center;padding:22px 16px;font-size:12px;color:#9aa0bd}footer.site-f a{color:#c9cde0}
+.cta{display:inline-block;background:#424661;color:#fff;border-radius:8px;padding:10px 16px;text-decoration:none;font-size:14px;margin:4px 6px 0 0}
+@media print{body{background:#fff}.controls,.site,.sec,.site-f{display:none}.stage{display:block;padding:0}
 .card{zoom:.6667;border-radius:0;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<div class="controls"><h1>Kaavadi employee ID card</h1><p>Edit fields, upload a photo, then save as PDF. QR and barcode update live.</p>
+<header class="site"><b>Kaavadi ID Studio</b><nav><a href="#generator">Generator</a><a href="#assistant">AI assistant</a><a href="#photo">Photo check</a><a href="#about">Features</a><a href="#hiring">Hiring</a></nav><span class="badge" id="status">checking AI...</span></header>
+<div class="controls" id="generator"><h1>Kaavadi employee ID card</h1><p>Edit fields, upload a photo, then save as PDF. QR and barcode update live.</p>
 <div class="grid" id="form"></div>
-<div class="btns"><button onclick="window.print()">Print or save as PDF</button><button class="alt" onclick="document.getElementById('pic').click()">Upload photo</button><button class="alt" onclick="exp()">Export details</button><button class="alt" onclick="resetAll()">Reset</button></div>
-<input type="file" id="pic" accept="image/*" hidden></div>
+<div class="btns"><button onclick="window.print()">Print or save as PDF</button><button class="alt" onclick="document.getElementById('pic').click()">Upload photo</button><button class="alt" onclick="exp()">Export details</button><button class="alt" onclick="document.getElementById('imp').click()">Import details</button><button class="alt" onclick="resetAll()">Reset</button></div>
+<input type="file" id="pic" accept="image/*" hidden><input type="file" id="imp" accept="application/json" hidden></div>
 <div class="stage">
 <div class="card front">
 <div class="photo" id="photo" style="background-image:url(assets/photo.jpg)"></div>
@@ -72,6 +92,15 @@ button.alt{background:#14172b;border:1px solid #2c3050}
 <div class="sig">Authorised signatory</div><div class="web">kaavadi.in</div>
 </div>
 </div>
+<section class="sec" id="assistant"><h2>AI assistant (agent + RAG)</h2><p class="sub">Ask about ID rules, onboarding or validate your card. The agent searches the policy files and uses tools.</p>
+<div class="chat" id="log"></div>
+<div class="row2"><select id="prov"><option value="auto">Auto provider</option><option value="groq">Groq</option><option value="gemini">Gemini</option><option value="anthropic">Anthropic</option></select><input id="q" placeholder="Ask something..." maxlength="1000"><button id="send">Send</button></div>
+<div class="chips"><button data-q="Check my ID card for mistakes">Check my ID card</button><button data-q="What should I do if my ID card is lost?">Lost card?</button><button data-q="What documents do delivery partners need?">Partner documents</button></div></section>
+<section class="sec" id="photo"><h2>Photo check (convolution filters)</h2><p class="sub">Upload your ID photo to check resolution, brightness, sharpness, background and centring.</p>
+<div class="btns"><button class="alt" onclick="document.getElementById('pc').click()">Choose photo</button></div><input type="file" id="pc" accept="image/*" hidden><div class="pc" id="pres"></div></section>
+<section class="sec" id="about"><h2>What is inside</h2><div class="feat"><div><b>Agentic AI</b>Tool-using loop (policy search, card validator) with up to 4 steps.</div><div><b>RAG</b>Retrieval over editable markdown policies, answers cite the source file.</div><div><b>CNN-style vision</b>Laplacian and Sobel 3x3 convolutions score the ID photo.</div><div><b>Multi-provider LLM</b>Groq, Gemini or Anthropic, auto-detected from your keys with fallback.</div><div><b>Docker</b>docker compose up runs the API and the web page.</div><div><b>Safe by design</b>Keys stay on the server, rate limit, upload limits.</div></div></section>
+<section class="sec" id="hiring"><h2>We are hiring delivery partners</h2><p class="sub">Interested? Contact Nikhil Chary Sriramoju, Manager, Kaavadi.</p><a class="cta" href="tel:+916300556301">Call 63005 56301</a><a class="cta" href="https://wa.me/916300556301?text=Hi%2C%20I%20am%20interested%20in%20the%20delivery%20partner%20job" rel="noopener">WhatsApp</a></section>
+<footer class="site-f">Kaavadi Quick Express Delivery &middot; Built by <a href="https://github.com/Nikhil-creat">Nikhil Chary Sriramoju</a> &middot; MIT License &middot; <a href="https://github.com/Nikhil-creat/kaavadi-id-card">Source</a></footer>
 <script>
 var D={name:"Nikhil Chary Sriramoju",empId:"KVD-MGR-001",level:"3",phone:"6300556301",email:"sriramojunikhil66@gmail.com",branch:"Thorrur, Telangana",joined:"16/12/2026",verify:"https://kaavadi.in/verify/",role:"Manager",helpline:"9666918823",issued:"15/12/2026",valid:"14/12/2027"};
 var L={name:"Full name",empId:"Employee ID",level:"Access level",phone:"Phone",email:"Email",branch:"Branch",joined:"Joining date",verify:"Verify link base (QR)",role:"Designation",helpline:"Helpline",issued:"Issued",valid:"Valid till"};
@@ -95,4 +124,22 @@ try{var q=qrcode(0,"L");q.addData(p);q.make();document.getElementById("qr").inne
 document.getElementById("pic").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(im.width,im.height),cv=document.createElement("canvas");cv.width=cv.height=560;cv.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)*0.12,s,s,0,0,560,560);PH=cv.toDataURL("image/jpeg",.9);document.getElementById("photo").style.backgroundImage="url("+PH+")";save()};im.src=r.result};r.readAsDataURL(f)});
 if(PH)document.getElementById("photo").style.backgroundImage="url("+PH+")";
 render();
-</script></body></html>
+</script><script>
+var API=window.KAAVADI_API||"";
+function post(path,body,form){if(!API)return Promise.reject(new Error("Set the backend URL in config.js"));
+return fetch(API+path,{method:"POST",headers:form?{}:{"Content-Type":"application/json"},body:form?body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.detail||("Error "+r.status));return j})})}
+fetch(API+"/api/health").then(function(r){return r.json()}).then(function(j){document.getElementById("status").textContent="AI online: "+(j.providers.join(", ")||"no keys")}).catch(function(){document.getElementById("status").textContent="AI offline"});
+var log=document.getElementById("log");
+function add(c,t,meta){var d=document.createElement("div");d.className="msg "+c;d.textContent=t;if(meta){var s=document.createElement("small");s.textContent=meta;d.appendChild(s)}log.appendChild(d);log.scrollTop=log.scrollHeight}
+function ask(t){t=(t||"").trim();if(!t)return;add("u",t);document.getElementById("q").value="";
+post("/api/chat",{message:t,provider:document.getElementById("prov").value,card:D}).then(function(j){
+var m=j.provider+(j.trace.length?" | steps: "+j.trace.map(function(x){return x.tool}).join(" > "):"")+(j.sources.length?" | sources: "+Array.from(new Set(j.sources)).join(", "):"");add("a",j.answer,m)}).catch(function(e){add("a","Sorry: "+e.message)})}
+document.getElementById("send").onclick=function(){ask(document.getElementById("q").value)};
+document.getElementById("q").addEventListener("keydown",function(e){if(e.key==="Enter")ask(e.target.value)});
+document.querySelectorAll(".chips button").forEach(function(b){b.onclick=function(){ask(b.dataset.q)}});
+document.getElementById("pc").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var fd=new FormData();fd.append("file",f);var o=document.getElementById("pres");o.textContent="Analysing...";
+post("/api/photo-check",fd,true).then(function(j){o.textContent="";var h=document.createElement("div");h.textContent="Score: "+j.score+"/100";h.style.fontWeight="700";o.appendChild(h);
+j.checks.forEach(function(c){var d=document.createElement("div"),s=document.createElement("span");s.className=c.ok?"ok":"no";s.textContent=c.ok?"PASS ":"FIX ";d.appendChild(s);d.appendChild(document.createTextNode(c.name+": "+c.detail));o.appendChild(d)})}).catch(function(e){o.textContent="Sorry: "+e.message})});
+document.getElementById("imp").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);var ks=Object.keys(D),ins=document.querySelectorAll("#form input");ks.forEach(function(k,i){if(typeof j[k]==="string"){D[k]=j[k];ins[i].value=j[k]}});render();save()}catch(x){alert("Invalid JSON file")}};r.readAsText(f)});
+</script>
+</body></html>
