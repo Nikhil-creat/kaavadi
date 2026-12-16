@@ -9,6 +9,13 @@ services:
     ports: ["8080:80"]
     volumes:
       - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./studio.html:/usr/share/nginx/html/studio.html:ro
+      - ./verify.html:/usr/share/nginx/html/verify.html:ro
+      - ./keys.json:/usr/share/nginx/html/keys.json:ro
+      - ./manifest.webmanifest:/usr/share/nginx/html/manifest.webmanifest:ro
+      - ./sw.js:/usr/share/nginx/html/sw.js:ro
+      - ./preview.png:/usr/share/nginx/html/preview.png:ro
+      - ./og.png:/usr/share/nginx/html/og.png:ro
       - ./config.js:/usr/share/nginx/html/config.js:ro
       - ./assets:/usr/share/nginx/html/assets:ro
     depends_on: [api]

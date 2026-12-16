@@ -2,7 +2,7 @@
 var $=function(i){return document.getElementById(i)};
 var ROLES=[{n:"Manager",c:"MGR",l:"3"},{n:"Supervisor",c:"SUP",l:"2"},{n:"Delivery Partner",c:"DLP",l:"1"},{n:"Support Executive",c:"SPT",l:"1"},{n:"Admin",c:"ADM",l:"4"}];
 var L={name:"Full name",empId:"Employee ID",role:"Designation",level:"Access level",phone:"Phone",email:"Email",branch:"Branch",joined:"Joining date",issued:"Issued",valid:"Valid till",helpline:"Helpline",verify:"Verify page URL (in QR)"};
-var DEF={name:"Nikhil Chary Sriramoju",empId:"KVD-MGR-001",role:"Manager",level:"3",phone:"6300556301",email:"sriramojunikhil66@gmail.com",branch:"Thorrur, Telangana",joined:"16/12/2026",issued:"15/12/2026",valid:"14/12/2027",helpline:"9666918823",verify:"https://nikhil-creat.github.io/kaavadi-id-card/verify.html"};
+var DEF={name:"Nikhil Chary Sriramoju",empId:"KVD-MGR-001",role:"Manager",level:"3",phone:"6300556301",email:"sriramojunikhil66@gmail.com",branch:"Thorrur, Telangana",joined:"16/12/2026",issued:"15/12/2026",valid:"14/12/2027",helpline:"9666918823",verify:"https://nikhil-creat.github.io/kaavadi/verify.html"};
 var D=window.D=Object.assign({},DEF),PH="assets/photo.jpg",ROS=[],KEY=null,LAST={},F={},tok=0,timer;
 var TN=["full data","email and branch dropped","minimal data"];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -89,7 +89,7 @@ if("NDEFReader" in window){$("nfc").hidden=false;$("nfc").onclick=function(){try
 window.resetAll=function(){try{localStorage.removeItem("kaavadi-id")}catch(e){}location.reload()};
 /* init */
 var s=load("kaavadi-id");if(s&&s.d){Object.keys(DEF).forEach(function(k){if(s.d[k]!==undefined)D[k]=s.d[k]});if(s.p!==undefined)PH=s.p}
-if(!/verify\.html$/.test(D.verify))D.verify=DEF.verify;
+if(!/verify\.html$/.test(D.verify)||/kaavadi-id-card/.test(D.verify))D.verify=DEF.verify;
 ROS=load("kaavadi-roster")||[];drawRos();setAll();
 ensureKey().catch(function(){}).then(render);
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){});

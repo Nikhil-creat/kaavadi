@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaavadi Employee ID Card</title>
+<link rel="canonical" href="https://nikhil-creat.github.io/kaavadi/studio.html">
+<meta name="description" content="Customisable employee ID card generator for Kaavadi Quick Express Delivery with live QR code, barcode, AI assistant and print-ready PDF.">
+<meta name="keywords" content="employee ID card, ID card generator, QR code, barcode, badge generator, delivery, Kaavadi, AI assistant, RAG, agentic AI">
+<meta name="theme-color" content="#424661">
+<meta property="og:title" content="Kaavadi ID Studio"><meta property="og:description" content="Employee ID card generator with AI assistant, QR and barcode."><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23424661'/%3E%3Ctext x='32' y='45' font-size='38' font-weight='700' text-anchor='middle' fill='white' font-family='Arial'%3EK%3C/text%3E%3C/svg%3E">
+<script src="config.js"></script>
+<script src="assets/qrcode.min.js"></script>
+<script src="assets/idcore.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@page{size:54mm 85.6mm;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d18;color:#e6e8f2;font-family:Sora,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.card{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.controls{max-width:680px;margin:0 auto;padding:20px 16px}
+.controls h1{font-size:20px;font-weight:500;margin:0 0 4px}.controls p{margin:0 0 14px;color:#9aa0bd;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{font-size:12px;color:#9aa0bd;display:flex;flex-direction:column;gap:4px}
+input{background:#14172b;border:1px solid #2c3050;color:#fff;border-radius:8px;padding:9px 10px;font-size:14px}
+input:focus{outline:none;border-color:#dfe2f0}
+.btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+button{background:#424661;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:14px;cursor:pointer}
+button.alt{background:#14172b;border:1px solid #2c3050}
+.stage{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:10px 16px 40px}
+.card{width:306px;height:485px;position:relative;overflow:hidden;border-radius:14px;color:#424661}
+.card>*{position:absolute}
+.front{background:#fff}
+.back{background:#424661}
+.shape{left:0;top:0;width:306px;height:485px}
+.photo{left:33px;top:20px;width:240px;height:240px;border-radius:26px;background:#cfd3e6 center top/cover no-repeat}
+.lg{left:36px;top:198px;height:62px;border-radius:10px}
+.name{left:0;top:268px;width:306px;text-align:center;font-size:20px;line-height:26px;font-weight:800;white-space:nowrap}
+.pill{left:50%;transform:translateX(-50%);padding:0 14px;white-space:nowrap;top:298px;min-width:130px;height:20px;border-radius:7px;background:#424661;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.kv{left:34px;top:334px;font-size:10.5px;line-height:17px;white-space:nowrap}
+.kv div{display:flex}.kv b{width:52px;font-weight:800}
+.bc{left:34px;top:424px;width:170px}.bc svg{display:block;width:170px;height:24px;fill:#424661}
+.bc i{display:block;font-style:normal;font-size:7px;letter-spacing:.6px;color:#6b6f88;margin-top:3px;white-space:nowrap}
+.auth{left:205px;top:468px;font-size:6.5px;letter-spacing:1px;color:#dfe2f0;font-weight:600}
+.lgl{left:106px;top:10px;height:64px}
+.tc{left:78px;top:80px;width:150px;height:20px;border-radius:5px;background:#fff;color:#424661;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.terms{left:46px;top:148px;width:216px;font-size:8.5px;line-height:1.35}.terms p{margin:0 0 6px}
+.qrbox{left:38px;top:252px;width:128px;height:128px;background:#fff;border:1px solid #d8dbe8;border-radius:6px;padding:6px}
+.qrbox svg{width:100%;height:100%;display:block}
+.det{left:178px;top:262px;width:92px}.det div{margin-bottom:9px}
+.det span{display:block;font-size:7px;letter-spacing:1px;color:#6b6f88;line-height:9px}.det b{display:block;font-size:10.5px;line-height:14px}
+.found{left:0;top:392px;width:306px;text-align:center;font-size:7.5px;color:#dfe2f0}
+.idp{left:0;top:410px;width:306px;display:flex;justify-content:center}
+.idp b{background:#eceef6;color:#424661;border-radius:6px;padding:0 16px;height:22px;line-height:22px;font-size:11px}
+.sig{left:36px;top:452px;width:90px;border-top:1px solid #dfe2f0;padding-top:2px;font-size:6.5px;color:#dfe2f0;text-align:center}
+.web{right:36px;top:446px;font-size:8px;color:#dfe2f0}
+
+.site{position:sticky;top:0;z-index:9;background:rgba(11,13,24,.94);border-bottom:1px solid #2c3050;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;flex-wrap:wrap;gap:8px}
+.site b{font-size:15px;color:#fff}.site nav a{color:#9aa0bd;margin-left:14px;font-size:13px;text-decoration:none}
+.sec{max-width:720px;margin:0 auto;padding:28px 16px;border-top:1px solid #2c3050}.sec h2{font-size:18px;margin:0 0 4px;color:#fff}.sec p.sub{margin:0 0 14px;color:#9aa0bd;font-size:13px}
+.chat{background:#0c1020;border:1px solid #2c3050;border-radius:12px;padding:10px;height:260px;overflow:auto;font-size:14px}
+.msg{padding:8px 10px;border-radius:10px;margin-bottom:8px;white-space:pre-wrap}.msg.u{background:#424661;color:#fff;margin-left:30px}.msg.a{background:#14172b;margin-right:30px}.msg small{display:block;color:#9aa0bd;margin-top:4px;font-size:11px}
+.row2{display:flex;gap:8px;margin-top:10px}.row2 input,.row2 select{flex:1;min-width:0}select{background:#14172b;border:1px solid #2c3050;color:#fff;border-radius:8px;padding:9px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips button{background:#14172b;border:1px solid #2c3050;font-size:12px;padding:6px 10px}
+.pc div{padding:7px 0;border-bottom:1px solid #2c3050;font-size:13px}.ok{color:#4ade80}.no{color:#f87171}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.feat div{background:#14172b;border:1px solid #2c3050;border-radius:10px;padding:12px;font-size:13px;color:#c9cde0}.feat b{display:block;color:#fff;margin-bottom:3px}
+.badge{font-size:11px;border:1px solid #2c3050;border-radius:99px;padding:2px 10px;color:#9aa0bd}
+footer.site-f{border-top:1px solid #2c3050;text-align:center;padding:22px 16px;font-size:12px;color:#9aa0bd}footer.site-f a{color:#c9cde0}
+.cta{display:inline-block;background:#424661;color:#fff;border-radius:8px;padding:10px 16px;text-decoration:none;font-size:14px;margin:4px 6px 0 0}
+.photo.np:after{content:"Add photo";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6b6f88}
+.tool{background:#0c1020;border:1px solid #2c3050;border-radius:12px;padding:12px;margin-bottom:12px}.tool b{font-size:13px;display:block;margin-bottom:8px}
+textarea{width:100%;background:#14172b;border:1px solid #2c3050;color:#fff;border-radius:8px;padding:9px;font-size:14px;margin-bottom:8px;font-family:inherit}.sub{color:#9aa0bd;font-size:12px;margin:0 0 8px}
+#batch{display:none}
+@media print{body{background:#fff}.controls,.site,.sec,.site-f{display:none}.stage{display:block;padding:0}#batch{display:none}body.batch .stage{display:none}body.batch #batch{display:block}.card{zoom:.6667;border-radius:0;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<header class="site"><b><a href="./" style="color:#fff;text-decoration:none">Kaavadi ID Studio</a></b><nav><a href="./">Home</a><a href="#generator">Generator</a><a href="#assistant">AI assistant</a><a href="#photo">Photo check</a><a href="#about">Features</a><a href="#hiring">Hiring</a></nav><span class="badge" id="status">checking AI...</span></header>
+<div class="controls" id="generator"><h1>Employee ID generator</h1><p>Pick a role, fill the details or paste them, add a photo. QR, barcode, level and dates adapt automatically.</p>
+<div class="tool"><b>Auto-fill new joiner from text</b><textarea id="paste" rows="2" placeholder="e.g. Ravi Kumar, delivery partner, 9876543210, ravi@mail.com, Warangal"></textarea><button id="af">Auto-fill</button></div>
+<div class="tool"><b>Employees</b><div class="row2"><select id="ros"></select><button id="nw">New employee</button></div><div class="btns"><button class="alt" id="sv">Save</button><button class="alt" id="dl">Delete</button><button class="alt" id="pa">Print all</button><button class="alt" id="ex">Export roster</button><button class="alt" id="im">Import roster</button></div></div>
+<div class="grid" id="form"></div>
+<div class="btns"><button onclick="window.print()">Print or save as PDF</button><button class="alt" id="up">Upload photo</button><button class="alt" onclick="resetAll()">Reset</button></div>
+<div class="tool" style="margin-top:14px"><b>Security and tech</b><p class="sub" id="qrinfo"></p><div class="btns"><button class="alt" id="ck">Copy keys.json entry</button><button class="alt" id="kb">Backup key</button><button class="alt" id="kr">Restore key</button><button class="alt" id="nfc" hidden>Write NFC tag</button></div></div>
+<input type="file" id="pic" accept="image/*" hidden><input type="file" id="rf" accept="application/json" hidden><input type="file" id="kf" accept="application/json" hidden></div>
+<div class="stage" id="stage"></div><div id="batch"></div>
+<section class="sec" id="assistant"><h2>AI assistant (agent + RAG)</h2><p class="sub">Ask about ID rules, onboarding or validate your card. The agent searches the policy files and uses tools.</p>
+<div class="chat" id="log"></div>
+<div class="row2"><select id="prov"><option value="auto">Auto provider</option><option value="groq">Groq</option><option value="gemini">Gemini</option><option value="anthropic">Anthropic</option></select><input id="q" placeholder="Ask something..." maxlength="1000"><button id="send">Send</button></div>
+<div class="chips"><button data-q="Check my ID card for mistakes">Check my ID card</button><button data-q="What should I do if my ID card is lost?">Lost card?</button><button data-q="What documents do delivery partners need?">Partner documents</button></div></section>
+<section class="sec" id="photo"><h2>Photo check (convolution filters)</h2><p class="sub">Upload your ID photo to check resolution, brightness, sharpness, background and centring.</p>
+<div class="btns"><button class="alt" onclick="document.getElementById('pc').click()">Choose photo</button></div><input type="file" id="pc" accept="image/*" hidden><div class="pc" id="pres"></div></section>
+<section class="sec" id="about"><h2>What is inside</h2><div class="feat"><div><b>Agentic AI</b>Tool-using loop (policy search, card validator) with up to 4 steps.</div><div><b>RAG</b>Retrieval over editable markdown policies, answers cite the source file.</div><div><b>CNN-style vision</b>Laplacian and Sobel 3x3 convolutions score the ID photo.</div><div><b>Multi-provider LLM</b>Groq, Gemini or Anthropic, auto-detected from your keys with fallback.</div><div><b>Docker</b>docker compose up runs the API and the web page.</div><div><b>Safe by design</b>Keys stay on the server, rate limit, upload limits.</div></div></section>
+<section class="sec" id="hiring"><h2>We are hiring delivery partners</h2><p class="sub">Interested? Contact Nikhil Chary Sriramoju, Manager, Kaavadi.</p><a class="cta" href="tel:+916300556301">Call 63005 56301</a><a class="cta" href="https://wa.me/916300556301?text=Hi%2C%20I%20am%20interested%20in%20the%20delivery%20partner%20job" rel="noopener">WhatsApp</a></section>
+<footer class="site-f">Kaavadi Quick Express Delivery &middot; Built by <a href="https://github.com/Nikhil-creat">Nikhil Chary Sriramoju</a> &middot; MIT License &middot; <a href="https://github.com/Nikhil-creat/kaavadi-id-card">Source</a></footer>
+<script src="assets/app.js"></script>
+<script>
+var API=window.KAAVADI_API||"";
+function post(path,body,form){if(!API)return Promise.reject(new Error("Set the backend URL in config.js"));
+return fetch(API+path,{method:"POST",headers:form?{}:{"Content-Type":"application/json"},body:form?body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.detail||("Error "+r.status));return j})})}
+fetch(API+"/api/health").then(function(r){return r.json()}).then(function(j){document.getElementById("status").textContent="AI online: "+(j.providers.join(", ")||"no keys")}).catch(function(){document.getElementById("status").textContent="AI offline"});
+var log=document.getElementById("log");
+function add(c,t,meta){var d=document.createElement("div");d.className="msg "+c;d.textContent=t;if(meta){var s=document.createElement("small");s.textContent=meta;d.appendChild(s)}log.appendChild(d);log.scrollTop=log.scrollHeight}
+function ask(t){t=(t||"").trim();if(!t)return;add("u",t);document.getElementById("q").value="";
+post("/api/chat",{message:t,provider:document.getElementById("prov").value,card:D}).then(function(j){
+var m=j.provider+(j.trace.length?" | steps: "+j.trace.map(function(x){return x.tool}).join(" > "):"")+(j.sources.length?" | sources: "+Array.from(new Set(j.sources)).join(", "):"");add("a",j.answer,m)}).catch(function(e){add("a","Sorry: "+e.message)})}
+document.getElementById("send").onclick=function(){ask(document.getElementById("q").value)};
+document.getElementById("q").addEventListener("keydown",function(e){if(e.key==="Enter")ask(e.target.value)});
+document.querySelectorAll(".chips button").forEach(function(b){b.onclick=function(){ask(b.dataset.q)}});
+document.getElementById("pc").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var fd=new FormData();fd.append("file",f);var o=document.getElementById("pres");o.textContent="Analysing...";
+post("/api/photo-check",fd,true).then(function(j){o.textContent="";var h=document.createElement("div");h.textContent="Score: "+j.score+"/100";h.style.fontWeight="700";o.appendChild(h);
+j.checks.forEach(function(c){var d=document.createElement("div"),s=document.createElement("span");s.className=c.ok?"ok":"no";s.textContent=c.ok?"PASS ":"FIX ";d.appendChild(s);d.appendChild(document.createTextNode(c.name+": "+c.detail));o.appendChild(d)})}).catch(function(e){o.textContent="Sorry: "+e.message})});
+</script>
+</body></html>
