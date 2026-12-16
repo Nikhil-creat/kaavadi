@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify ID | Kaavadi</title><meta name="robots" content="noindex"><meta name="theme-color" content="#424661">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0d18;color:#e6e8f2;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid #2c3050;display:flex;justify-content:space-between;align-items:center}header b{color:#fff}header a{color:#9aa0bd;font-size:13px;text-decoration:none}
+main{max-width:520px;margin:0 auto;padding:20px 16px}
+.badge{border-radius:14px;padding:18px;text-align:center;font-size:20px;font-weight:700;margin-bottom:16px}
+.ok{background:#12351f;color:#4ade80;border:1px solid #1f6b3b}.bad{background:#3a1416;color:#f87171;border:1px solid #7a2a2f}.warn{background:#3a2e12;color:#fbbf24;border:1px solid #7a6020}
+.badge small{display:block;font-size:12px;font-weight:400;margin-top:6px;opacity:.85}
+dl{margin:0;background:#14172b;border:1px solid #2c3050;border-radius:12px;padding:6px 14px}dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #2c3050;font-size:14px}dl div:last-child{border:0}dt{color:#9aa0bd}dd{margin:0;text-align:right;word-break:break-all;font-weight:600}
+button,input{font:inherit;border-radius:8px;border:1px solid #2c3050;background:#14172b;color:#fff;padding:10px 14px}button{background:#424661;cursor:pointer;margin:6px 6px 0 0}
+video{width:100%;border-radius:12px;margin-top:12px}p.n{color:#9aa0bd;font-size:13px}
+</style></head><body>
+<header><b>Kaavadi ID verification</b><a href="index.html">ID generator</a></header>
+<main id="out"></main>
+<script src="assets/idcore.js"></script>
+<script>
+(function(){
+var out=document.getElementById("out");
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function dl(rows){var d=el("dl");rows.forEach(function(r){if(!r[1])return;var w=el("div");w.appendChild(el("dt",0,r[0]));w.appendChild(el("dd",0,r[1]));d.appendChild(w)});return d}
+function pd(s){var m=String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?new Date(+m[3],+m[2]-1,+m[1],23,59,59):null}
+function badge(c,t,s){var b=el("div","badge "+c,t);if(s)b.appendChild(el("small",0,s));return b}
+function tools(){var w=el("div");
+if("BarcodeDetector" in window){var b=el("button",0,"Scan QR or barcode");b.onclick=scan;w.appendChild(b)}else w.appendChild(el("p","n","Camera scanning is not supported in this browser. Use your phone camera app to scan the QR code."));
+var i=el("input");i.placeholder="Or type the 18 barcode digits";i.inputMode="numeric";i.maxLength=18;i.oninput=function(){if(i.value.length===18)showBar(i.value)};w.appendChild(i);out.appendChild(w)}
+function showBar(s){var d=IDCore.decodeDigits(s);out.innerHTML="";if(!d){out.appendChild(badge("bad","Not a valid card barcode"));tools();return}
+out.appendChild(badge(d.ok?"ok":"bad",d.ok?"Barcode check digit valid":"Barcode check digit FAILED","Barcode carries ID number, level and dates only. Scan the QR for full details."));
+out.appendChild(dl([["ID serial",String(+d.serial)],["Access level",d.level],["Joined",d.joined],["Valid till (month/year)",d.valid]]));tools()}
+async function scan(){try{var det=new BarcodeDetector({formats:["qr_code","code_128"]}),st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}),v=document.createElement("video");v.srcObject=st;v.setAttribute("playsinline","");await v.play();out.appendChild(v);
+var loop=async function(){var r=await det.detect(v);if(r.length){st.getTracks().forEach(function(t){t.stop()});var raw=r[0].rawValue,i=raw.indexOf("#");if(/^\d{18}$/.test(raw))showBar(raw);else if(i>-1){location.hash=raw.slice(i+1);location.reload()}else{out.innerHTML="";out.appendChild(badge("warn","Unrecognised code"));tools()}return}setTimeout(loop,250)};loop()}catch(e){out.appendChild(el("p","n","Camera unavailable: "+e.message))}}
+async function main(){var h=location.hash.slice(1);if(!h){out.appendChild(badge("warn","Scan an ID card","Scan the QR code on the back of a Kaavadi ID card."));tools();return}
+try{var o=await IDCore.unpack(h),f=JSON.parse(o.m),keys={};try{keys=await(await fetch("keys.json",{cache:"no-store"})).json()}catch(e){}
+var sig="UNSIGNED",cls="warn";
+if(o.g&&o.k){var pub=keys[o.k];if(!pub){sig="UNKNOWN SIGNER";cls="warn"}else{var ok=await IDCore.verify(pub,o.m,o.g);sig=ok?"SIGNATURE VALID":"TAMPERED";cls=ok?"ok":"bad"}}
+var ex=pd(f.x),expired=ex&&ex<new Date(),title,c=cls,sub="Signature: "+sig;
+if(cls==="bad"){title="DO NOT TRUST: data was altered"}else if(expired){title="EXPIRED CARD";c="bad"}else if(cls==="ok"){title="VERIFIED EMPLOYEE"}else{title="UNVERIFIED CARD";sub+=". The card could not be matched to a trusted signing key."}
+out.appendChild(badge(c,title,sub));
+out.appendChild(dl([["Name",f.n],["Employee ID",f.id],["Designation",f.r],["Access level",f.l],["Phone",f.p],["Email",f.e],["Branch",f.b],["Joined",f.j],["Issued",f.s],["Valid till",f.x]]));
+out.appendChild(el("p","n","All data is read from the QR code itself and checked with a digital signature. Nothing is sent to a server."));tools()}
+catch(e){out.appendChild(badge("bad","Invalid or damaged code"));tools()}}
+main()})();
+</script></body></html>

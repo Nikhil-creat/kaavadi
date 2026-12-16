@@ -8,6 +8,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23424661'/%3E%3Ctext x='32' y='45' font-size='38' font-weight='700' text-anchor='middle' fill='white' font-family='Arial'%3EK%3C/text%3E%3C/svg%3E">
 <script src="config.js"></script>
 <script src="assets/qrcode.min.js"></script>
+<script src="assets/idcore.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 @page{size:54mm 85.6mm;margin:0}
 *{box-sizing:border-box}
@@ -34,14 +36,14 @@ button.alt{background:#14172b;border:1px solid #2c3050}
 .kv{left:34px;top:334px;font-size:10.5px;line-height:17px;white-space:nowrap}
 .kv div{display:flex}.kv b{width:52px;font-weight:800}
 .bc{left:34px;top:424px;width:170px}.bc svg{display:block;width:170px;height:24px;fill:#424661}
-.bc i{display:block;font-style:normal;font-size:7px;letter-spacing:2px;color:#6b6f88;margin-top:3px}
+.bc i{display:block;font-style:normal;font-size:7px;letter-spacing:.6px;color:#6b6f88;margin-top:3px;white-space:nowrap}
 .auth{left:205px;top:468px;font-size:6.5px;letter-spacing:1px;color:#dfe2f0;font-weight:600}
 .lgl{left:106px;top:10px;height:64px}
 .tc{left:78px;top:80px;width:150px;height:20px;border-radius:5px;background:#fff;color:#424661;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .terms{left:46px;top:148px;width:216px;font-size:8.5px;line-height:1.35}.terms p{margin:0 0 6px}
-.qrbox{left:44px;top:255px;width:104px;height:104px;background:#fff;border:1px solid #d8dbe8;border-radius:6px;padding:6px}
+.qrbox{left:38px;top:252px;width:128px;height:128px;background:#fff;border:1px solid #d8dbe8;border-radius:6px;padding:6px}
 .qrbox svg{width:100%;height:100%;display:block}
-.det{left:164px;top:256px;width:104px}.det div{margin-bottom:9px}
+.det{left:178px;top:262px;width:92px}.det div{margin-bottom:9px}
 .det span{display:block;font-size:7px;letter-spacing:1px;color:#6b6f88;line-height:9px}.det b{display:block;font-size:10.5px;line-height:14px}
 .found{left:0;top:392px;width:306px;text-align:center;font-size:7.5px;color:#dfe2f0}
 .idp{left:0;top:410px;width:306px;display:flex;justify-content:center}
@@ -61,37 +63,21 @@ button.alt{background:#14172b;border:1px solid #2c3050}
 .badge{font-size:11px;border:1px solid #2c3050;border-radius:99px;padding:2px 10px;color:#9aa0bd}
 footer.site-f{border-top:1px solid #2c3050;text-align:center;padding:22px 16px;font-size:12px;color:#9aa0bd}footer.site-f a{color:#c9cde0}
 .cta{display:inline-block;background:#424661;color:#fff;border-radius:8px;padding:10px 16px;text-decoration:none;font-size:14px;margin:4px 6px 0 0}
-@media print{body{background:#fff}.controls,.site,.sec,.site-f{display:none}.stage{display:block;padding:0}
-.card{zoom:.6667;border-radius:0;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.photo.np:after{content:"Add photo";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6b6f88}
+.tool{background:#0c1020;border:1px solid #2c3050;border-radius:12px;padding:12px;margin-bottom:12px}.tool b{font-size:13px;display:block;margin-bottom:8px}
+textarea{width:100%;background:#14172b;border:1px solid #2c3050;color:#fff;border-radius:8px;padding:9px;font-size:14px;margin-bottom:8px;font-family:inherit}.sub{color:#9aa0bd;font-size:12px;margin:0 0 8px}
+#batch{display:none}
+@media print{body{background:#fff}.controls,.site,.sec,.site-f{display:none}.stage{display:block;padding:0}#batch{display:none}body.batch .stage{display:none}body.batch #batch{display:block}.card{zoom:.6667;border-radius:0;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 <header class="site"><b>Kaavadi ID Studio</b><nav><a href="#generator">Generator</a><a href="#assistant">AI assistant</a><a href="#photo">Photo check</a><a href="#about">Features</a><a href="#hiring">Hiring</a></nav><span class="badge" id="status">checking AI...</span></header>
-<div class="controls" id="generator"><h1>Kaavadi employee ID card</h1><p>Edit fields, upload a photo, then save as PDF. QR and barcode update live.</p>
+<div class="controls" id="generator"><h1>Employee ID generator</h1><p>Pick a role, fill the details or paste them, add a photo. QR, barcode, level and dates adapt automatically.</p>
+<div class="tool"><b>Auto-fill new joiner from text</b><textarea id="paste" rows="2" placeholder="e.g. Ravi Kumar, delivery partner, 9876543210, ravi@mail.com, Warangal"></textarea><button id="af">Auto-fill</button></div>
+<div class="tool"><b>Employees</b><div class="row2"><select id="ros"></select><button id="nw">New employee</button></div><div class="btns"><button class="alt" id="sv">Save</button><button class="alt" id="dl">Delete</button><button class="alt" id="pa">Print all</button><button class="alt" id="ex">Export roster</button><button class="alt" id="im">Import roster</button></div></div>
 <div class="grid" id="form"></div>
-<div class="btns"><button onclick="window.print()">Print or save as PDF</button><button class="alt" onclick="document.getElementById('pic').click()">Upload photo</button><button class="alt" onclick="exp()">Export details</button><button class="alt" onclick="document.getElementById('imp').click()">Import details</button><button class="alt" onclick="resetAll()">Reset</button></div>
-<input type="file" id="pic" accept="image/*" hidden><input type="file" id="imp" accept="application/json" hidden></div>
-<div class="stage">
-<div class="card front">
-<div class="photo" id="photo" style="background-image:url(assets/photo.jpg)"></div>
-<svg class="shape" viewBox="0 0 306 485"><path fill="#fff" d="M31,196H125C160,196 172,230 200,263H31Z"/><path fill="#424661" d="M190,485V472C190,460 200,457 214,457C238,457 246,442 264,440H306V485Z"/></svg>
-<img class="lg" src="assets/logo-tile.jpg" alt="Kaavadi">
-<div class="name" data-f="name"></div>
-<div class="pill"><span data-f="role" style="text-transform:uppercase"></span>&nbsp;|&nbsp;LEVEL&nbsp;<span data-f="level"></span></div>
-<div class="kv"><div><b>ID No</b>: <span data-f="empId"></span></div><div><b>Joined</b>: <span data-f="joined"></span></div><div><b>Phone</b>: <span data-f="phone"></span></div><div><b>Email</b>: <span data-f="email"></span></div><div><b>Branch</b>: <span data-f="branch"></span></div></div>
-<div class="bc"><div id="bar"></div><i data-f="empId"></i></div>
-<div class="auth">AUTHORISED STAFF</div>
-</div>
-<div class="card back">
-<svg class="shape" viewBox="0 0 306 485"><path fill="#fff" d="M0,186C20,170 40,134 85,134H235C265,134 292,128 306,117V335C280,345 265,387 225,387H62C25,387 3,402 0,420Z"/></svg>
-<img class="lgl" src="assets/logo-key.png" alt="Kaavadi">
-<div class="tc">TERMS &amp; CONDITIONS</div>
-<div class="terms"><p><b>Identification:</b> Keep this ID badge visible during working hours to confirm identity when needed.</p><p><b>Proper Use:</b> Issued solely for Kaavadi work. It may not be lent, duplicated or used for any non-official purpose.</p><p><b>Security:</b> If lost or compromised, report it to the helpline immediately so access can be disabled.</p></div>
-<div class="qrbox" id="qr"></div>
-<div class="det"><div><span>HELPLINE</span><b data-f="helpline"></b></div><div><span>ISSUED</span><b data-f="issued"></b></div><div><span>VALID TILL</span><b data-f="valid"></b></div></div>
-<div class="found">If found, return to Kaavadi, Thorrur, Telangana</div>
-<div class="idp"><b>ID Number: <span data-f="empId"></span></b></div>
-<div class="sig">Authorised signatory</div><div class="web">kaavadi.in</div>
-</div>
-</div>
+<div class="btns"><button onclick="window.print()">Print or save as PDF</button><button class="alt" id="up">Upload photo</button><button class="alt" onclick="resetAll()">Reset</button></div>
+<div class="tool" style="margin-top:14px"><b>Security and tech</b><p class="sub" id="qrinfo"></p><div class="btns"><button class="alt" id="ck">Copy keys.json entry</button><button class="alt" id="kb">Backup key</button><button class="alt" id="kr">Restore key</button><button class="alt" id="nfc" hidden>Write NFC tag</button></div></div>
+<input type="file" id="pic" accept="image/*" hidden><input type="file" id="rf" accept="application/json" hidden><input type="file" id="kf" accept="application/json" hidden></div>
+<div class="stage" id="stage"></div><div id="batch"></div>
 <section class="sec" id="assistant"><h2>AI assistant (agent + RAG)</h2><p class="sub">Ask about ID rules, onboarding or validate your card. The agent searches the policy files and uses tools.</p>
 <div class="chat" id="log"></div>
 <div class="row2"><select id="prov"><option value="auto">Auto provider</option><option value="groq">Groq</option><option value="gemini">Gemini</option><option value="anthropic">Anthropic</option></select><input id="q" placeholder="Ask something..." maxlength="1000"><button id="send">Send</button></div>
@@ -101,30 +87,8 @@ footer.site-f{border-top:1px solid #2c3050;text-align:center;padding:22px 16px;f
 <section class="sec" id="about"><h2>What is inside</h2><div class="feat"><div><b>Agentic AI</b>Tool-using loop (policy search, card validator) with up to 4 steps.</div><div><b>RAG</b>Retrieval over editable markdown policies, answers cite the source file.</div><div><b>CNN-style vision</b>Laplacian and Sobel 3x3 convolutions score the ID photo.</div><div><b>Multi-provider LLM</b>Groq, Gemini or Anthropic, auto-detected from your keys with fallback.</div><div><b>Docker</b>docker compose up runs the API and the web page.</div><div><b>Safe by design</b>Keys stay on the server, rate limit, upload limits.</div></div></section>
 <section class="sec" id="hiring"><h2>We are hiring delivery partners</h2><p class="sub">Interested? Contact Nikhil Chary Sriramoju, Manager, Kaavadi.</p><a class="cta" href="tel:+916300556301">Call 63005 56301</a><a class="cta" href="https://wa.me/916300556301?text=Hi%2C%20I%20am%20interested%20in%20the%20delivery%20partner%20job" rel="noopener">WhatsApp</a></section>
 <footer class="site-f">Kaavadi Quick Express Delivery &middot; Built by <a href="https://github.com/Nikhil-creat">Nikhil Chary Sriramoju</a> &middot; MIT License &middot; <a href="https://github.com/Nikhil-creat/kaavadi-id-card">Source</a></footer>
+<script src="assets/app.js"></script>
 <script>
-var D={name:"Nikhil Chary Sriramoju",empId:"KVD-MGR-001",level:"3",phone:"6300556301",email:"sriramojunikhil66@gmail.com",branch:"Thorrur, Telangana",joined:"16/12/2026",verify:"https://kaavadi.in/verify/",role:"Manager",helpline:"9666918823",issued:"15/12/2026",valid:"14/12/2027"};
-var L={name:"Full name",empId:"Employee ID",level:"Access level",phone:"Phone",email:"Email",branch:"Branch",joined:"Joining date",verify:"Verify link base (QR)",role:"Designation",helpline:"Helpline",issued:"Issued",valid:"Valid till"};
-var C={"0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw","5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn","A":"wnnnnwnnw","B":"nnwnnwnnw","C":"wnwnnwnnn","D":"nnnnwwnnw","E":"wnnnwwnnn","F":"nnwnwwnnn","G":"nnnnnwwnw","H":"wnnnnwwnn","I":"nnwnnwwnn","J":"nnnnwwwnn","K":"wnnnnnnww","L":"nnwnnnnww","M":"wnwnnnnwn","N":"nnnnwnnww","O":"wnnnwnnwn","P":"nnwnwnnwn","Q":"nnnnnnwww","R":"wnnnnnwwn","S":"nnwnnnwwn","T":"nnnnwnwwn","U":"wwnnnnnnw","V":"nwwnnnnnw","W":"wwwnnnnnn","X":"nwnnwnnnw","Y":"wwnnwnnnn","Z":"nwwnwnnnn","-":"nwnnnnwnw",".":"wwnnnnwnn"," ":"nwwnnnwnn","*":"nwnnwnwnn"};
-function bars(t){var s="*"+t.toUpperCase().replace(/[^0-9A-Z\-\. ]/g,"")+"*",x=0,r="";
-for(var k=0;k<s.length;k++){var p=C[s[k]];for(var i=0;i<9;i++){var w=p[i]=="w"?3:1;if(i%2==0)r+='<rect x="'+x+'" width="'+w+'" height="30"/>';x+=w}x+=1}
-return '<svg viewBox="0 0 '+x+' 30" preserveAspectRatio="none">'+r+'</svg>'}
-var PH=null;
-function save(){try{localStorage.setItem("kaavadi-id",JSON.stringify({d:D,p:PH}))}catch(e){}}
-try{var s=JSON.parse(localStorage.getItem("kaavadi-id")||"null");if(s){Object.keys(D).forEach(function(k){if(s.d&&s.d[k]!==undefined)D[k]=s.d[k]});PH=s.p||null}}catch(e){}
-function resetAll(){try{localStorage.removeItem("kaavadi-id")}catch(e){}location.reload()}
-function exp(){var a=document.createElement("a");a.href="data:application/json,"+encodeURIComponent(JSON.stringify(D,null,2));a.download="employee.json";a.click()}
-var form=document.getElementById("form");
-Object.keys(D).forEach(function(k){var l=document.createElement("label");l.textContent=L[k];var i=document.createElement("input");i.value=D[k];
-i.addEventListener("input",function(){D[k]=i.value;render();save()});l.appendChild(i);form.appendChild(l)});
-function render(){
-document.querySelectorAll("[data-f]").forEach(function(e){e.textContent=D[e.dataset.f]||"—"});
-document.getElementById("bar").innerHTML=bars(D.empId);
-var p=["BEGIN:VCARD","VERSION:3.0","FN:"+D.name,"ORG:Kaavadi","TITLE:"+D.role,"TEL:"+D.phone,"EMAIL:"+D.email,"URL:"+D.verify+encodeURIComponent(D.empId),"END:VCARD"].join("\n");
-try{var q=qrcode(0,"L");q.addData(p);q.make();document.getElementById("qr").innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){document.getElementById("qr").textContent="QR error"}}
-document.getElementById("pic").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(im.width,im.height),cv=document.createElement("canvas");cv.width=cv.height=560;cv.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)*0.12,s,s,0,0,560,560);PH=cv.toDataURL("image/jpeg",.9);document.getElementById("photo").style.backgroundImage="url("+PH+")";save()};im.src=r.result};r.readAsDataURL(f)});
-if(PH)document.getElementById("photo").style.backgroundImage="url("+PH+")";
-render();
-</script><script>
 var API=window.KAAVADI_API||"";
 function post(path,body,form){if(!API)return Promise.reject(new Error("Set the backend URL in config.js"));
 return fetch(API+path,{method:"POST",headers:form?{}:{"Content-Type":"application/json"},body:form?body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.detail||("Error "+r.status));return j})})}
@@ -140,6 +104,5 @@ document.querySelectorAll(".chips button").forEach(function(b){b.onclick=functio
 document.getElementById("pc").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var fd=new FormData();fd.append("file",f);var o=document.getElementById("pres");o.textContent="Analysing...";
 post("/api/photo-check",fd,true).then(function(j){o.textContent="";var h=document.createElement("div");h.textContent="Score: "+j.score+"/100";h.style.fontWeight="700";o.appendChild(h);
 j.checks.forEach(function(c){var d=document.createElement("div"),s=document.createElement("span");s.className=c.ok?"ok":"no";s.textContent=c.ok?"PASS ":"FIX ";d.appendChild(s);d.appendChild(document.createTextNode(c.name+": "+c.detail));o.appendChild(d)})}).catch(function(e){o.textContent="Sorry: "+e.message})});
-document.getElementById("imp").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);var ks=Object.keys(D),ins=document.querySelectorAll("#form input");ks.forEach(function(k,i){if(typeof j[k]==="string"){D[k]=j[k];ins[i].value=j[k]}});render();save()}catch(x){alert("Invalid JSON file")}};r.readAsText(f)});
 </script>
 </body></html>
