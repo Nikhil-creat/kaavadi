@@ -3,7 +3,7 @@
 Employee ID card generator for Kaavadi Quick Express Delivery, upgraded into a small full-stack platform: **AI assistant, agentic AI, RAG, CNN-style photo check, Docker**.
 
 **Live demo:** https://nikhil-creat.github.io/kaavadi-id-card/
-
+**Application Link:** https://play.google.com/store/apps/details?id=com.rupeecom_yrvfwnqa.fresh
 ![Front and back preview](preview.png)
 
 ## Architecture
