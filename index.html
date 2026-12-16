@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaavadi Employee ID Card</title>
+<script src="assets/qrcode.min.js"></script>
+<style>
+@page{size:54mm 85.6mm;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d18;color:#e6e8f2;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.controls{max-width:680px;margin:0 auto;padding:20px 16px}
+.controls h1{font-size:20px;font-weight:500;margin:0 0 4px}.controls p{margin:0 0 14px;color:#9aa0bd;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{font-size:12px;color:#9aa0bd;display:flex;flex-direction:column;gap:4px}
+input{background:#14172b;border:1px solid #2c3050;color:#fff;border-radius:8px;padding:9px 10px;font-size:14px}
+input:focus{outline:none;border-color:#dfe2f0}
+.btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+button{background:#424661;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:14px;cursor:pointer}
+button.alt{background:#14172b;border:1px solid #2c3050}
+.stage{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:10px 16px 40px}
+.card{width:306px;height:485px;position:relative;overflow:hidden;border-radius:14px;color:#424661}
+.card>*{position:absolute}
+.front{background:#fff}
+.back{background:#424661}
+.shape{left:0;top:0;width:306px;height:485px}
+.photo{left:33px;top:20px;width:240px;height:240px;border-radius:26px;background:#cfd3e6 center top/cover no-repeat}
+.lg{left:36px;top:198px;height:62px;border-radius:10px}
+.name{left:0;top:268px;width:306px;text-align:center;font-size:20px;line-height:26px;font-weight:800;white-space:nowrap}
+.pill{left:50%;transform:translateX(-50%);padding:0 14px;white-space:nowrap;top:298px;min-width:130px;height:20px;border-radius:7px;background:#424661;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.kv{left:34px;top:334px;font-size:10.5px;line-height:17px;white-space:nowrap}
+.kv div{display:flex}.kv b{width:52px;font-weight:800}
+.bc{left:34px;top:424px;width:170px}.bc svg{display:block;width:170px;height:24px;fill:#424661}
+.bc i{display:block;font-style:normal;font-size:7px;letter-spacing:2px;color:#6b6f88;margin-top:3px}
+.auth{left:205px;top:468px;font-size:6.5px;letter-spacing:1px;color:#dfe2f0;font-weight:600}
+.lgl{left:106px;top:10px;height:64px}
+.tc{left:78px;top:80px;width:150px;height:20px;border-radius:5px;background:#fff;color:#424661;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.terms{left:46px;top:148px;width:216px;font-size:8.5px;line-height:1.35}.terms p{margin:0 0 6px}
+.qrbox{left:44px;top:255px;width:104px;height:104px;background:#fff;border:1px solid #d8dbe8;border-radius:6px;padding:6px}
+.qrbox svg{width:100%;height:100%;display:block}
+.det{left:164px;top:256px;width:104px}.det div{margin-bottom:9px}
+.det span{display:block;font-size:7px;letter-spacing:1px;color:#6b6f88;line-height:9px}.det b{display:block;font-size:10.5px;line-height:14px}
+.found{left:0;top:392px;width:306px;text-align:center;font-size:7.5px;color:#dfe2f0}
+.idp{left:0;top:410px;width:306px;display:flex;justify-content:center}
+.idp b{background:#eceef6;color:#424661;border-radius:6px;padding:0 16px;height:22px;line-height:22px;font-size:11px}
+.sig{left:36px;top:452px;width:90px;border-top:1px solid #dfe2f0;padding-top:2px;font-size:6.5px;color:#dfe2f0;text-align:center}
+.web{right:36px;top:446px;font-size:8px;color:#dfe2f0}
+@media print{body{background:#fff}.controls{display:none}.stage{display:block;padding:0}
+.card{zoom:.6667;border-radius:0;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<div class="controls"><h1>Kaavadi employee ID card</h1><p>Edit fields, upload a photo, then save as PDF. QR and barcode update live.</p>
+<div class="grid" id="form"></div>
+<div class="btns"><button onclick="window.print()">Print or save as PDF</button><button class="alt" onclick="document.getElementById('pic').click()">Upload photo</button><button class="alt" onclick="exp()">Export details</button><button class="alt" onclick="resetAll()">Reset</button></div>
+<input type="file" id="pic" accept="image/*" hidden></div>
+<div class="stage">
+<div class="card front">
+<div class="photo" id="photo" style="background-image:url(assets/photo.jpg)"></div>
+<svg class="shape" viewBox="0 0 306 485"><path fill="#fff" d="M31,196H125C160,196 172,230 200,263H31Z"/><path fill="#424661" d="M190,485V472C190,460 200,457 214,457C238,457 246,442 264,440H306V485Z"/></svg>
+<img class="lg" src="assets/logo-tile.jpg" alt="Kaavadi">
+<div class="name" data-f="name"></div>
+<div class="pill"><span data-f="role" style="text-transform:uppercase"></span>&nbsp;|&nbsp;LEVEL&nbsp;<span data-f="level"></span></div>
+<div class="kv"><div><b>ID No</b>: <span data-f="empId"></span></div><div><b>Joined</b>: <span data-f="joined"></span></div><div><b>Phone</b>: <span data-f="phone"></span></div><div><b>Email</b>: <span data-f="email"></span></div><div><b>Branch</b>: <span data-f="branch"></span></div></div>
+<div class="bc"><div id="bar"></div><i data-f="empId"></i></div>
+<div class="auth">AUTHORISED STAFF</div>
+</div>
+<div class="card back">
+<svg class="shape" viewBox="0 0 306 485"><path fill="#fff" d="M0,186C20,170 40,134 85,134H235C265,134 292,128 306,117V335C280,345 265,387 225,387H62C25,387 3,402 0,420Z"/></svg>
+<img class="lgl" src="assets/logo-key.png" alt="Kaavadi">
+<div class="tc">TERMS &amp; CONDITIONS</div>
+<div class="terms"><p><b>Identification:</b> Keep this ID badge visible during working hours to confirm identity when needed.</p><p><b>Proper Use:</b> Issued solely for Kaavadi work. It may not be lent, duplicated or used for any non-official purpose.</p><p><b>Security:</b> If lost or compromised, report it to the helpline immediately so access can be disabled.</p></div>
+<div class="qrbox" id="qr"></div>
+<div class="det"><div><span>HELPLINE</span><b data-f="helpline"></b></div><div><span>ISSUED</span><b data-f="issued"></b></div><div><span>VALID TILL</span><b data-f="valid"></b></div></div>
+<div class="found">If found, return to Kaavadi, Thorrur, Telangana</div>
+<div class="idp"><b>ID Number: <span data-f="empId"></span></b></div>
+<div class="sig">Authorised signatory</div><div class="web">kaavadi.in</div>
+</div>
+</div>
+<script>
+var D={name:"Nikhil Chary Sriramoju",empId:"KVD-MGR-001",level:"3",phone:"6300556301",email:"sriramojunikhil66@gmail.com",branch:"Thorrur, Telangana",joined:"16/12/2026",verify:"https://kaavadi.in/verify/",role:"Manager",helpline:"9666918823",issued:"15/12/2026",valid:"14/12/2027"};
+var L={name:"Full name",empId:"Employee ID",level:"Access level",phone:"Phone",email:"Email",branch:"Branch",joined:"Joining date",verify:"Verify link base (QR)",role:"Designation",helpline:"Helpline",issued:"Issued",valid:"Valid till"};
+var C={"0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw","5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn","A":"wnnnnwnnw","B":"nnwnnwnnw","C":"wnwnnwnnn","D":"nnnnwwnnw","E":"wnnnwwnnn","F":"nnwnwwnnn","G":"nnnnnwwnw","H":"wnnnnwwnn","I":"nnwnnwwnn","J":"nnnnwwwnn","K":"wnnnnnnww","L":"nnwnnnnww","M":"wnwnnnnwn","N":"nnnnwnnww","O":"wnnnwnnwn","P":"nnwnwnnwn","Q":"nnnnnnwww","R":"wnnnnnwwn","S":"nnwnnnwwn","T":"nnnnwnwwn","U":"wwnnnnnnw","V":"nwwnnnnnw","W":"wwwnnnnnn","X":"nwnnwnnnw","Y":"wwnnwnnnn","Z":"nwwnwnnnn","-":"nwnnnnwnw",".":"wwnnnnwnn"," ":"nwwnnnwnn","*":"nwnnwnwnn"};
+function bars(t){var s="*"+t.toUpperCase().replace(/[^0-9A-Z\-\. ]/g,"")+"*",x=0,r="";
+for(var k=0;k<s.length;k++){var p=C[s[k]];for(var i=0;i<9;i++){var w=p[i]=="w"?3:1;if(i%2==0)r+='<rect x="'+x+'" width="'+w+'" height="30"/>';x+=w}x+=1}
+return '<svg viewBox="0 0 '+x+' 30" preserveAspectRatio="none">'+r+'</svg>'}
+var PH=null;
+function save(){try{localStorage.setItem("kaavadi-id",JSON.stringify({d:D,p:PH}))}catch(e){}}
+try{var s=JSON.parse(localStorage.getItem("kaavadi-id")||"null");if(s){Object.keys(D).forEach(function(k){if(s.d&&s.d[k]!==undefined)D[k]=s.d[k]});PH=s.p||null}}catch(e){}
+function resetAll(){try{localStorage.removeItem("kaavadi-id")}catch(e){}location.reload()}
+function exp(){var a=document.createElement("a");a.href="data:application/json,"+encodeURIComponent(JSON.stringify(D,null,2));a.download="employee.json";a.click()}
+var form=document.getElementById("form");
+Object.keys(D).forEach(function(k){var l=document.createElement("label");l.textContent=L[k];var i=document.createElement("input");i.value=D[k];
+i.addEventListener("input",function(){D[k]=i.value;render();save()});l.appendChild(i);form.appendChild(l)});
+function render(){
+document.querySelectorAll("[data-f]").forEach(function(e){e.textContent=D[e.dataset.f]||"—"});
+document.getElementById("bar").innerHTML=bars(D.empId);
+var p=["BEGIN:VCARD","VERSION:3.0","FN:"+D.name,"ORG:Kaavadi","TITLE:"+D.role,"TEL:"+D.phone,"EMAIL:"+D.email,"URL:"+D.verify+encodeURIComponent(D.empId),"END:VCARD"].join("\n");
+try{var q=qrcode(0,"L");q.addData(p);q.make();document.getElementById("qr").innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){document.getElementById("qr").textContent="QR error"}}
+document.getElementById("pic").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(im.width,im.height),cv=document.createElement("canvas");cv.width=cv.height=560;cv.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)*0.12,s,s,0,0,560,560);PH=cv.toDataURL("image/jpeg",.9);document.getElementById("photo").style.backgroundImage="url("+PH+")";save()};im.src=r.result};r.readAsDataURL(f)});
+if(PH)document.getElementById("photo").style.backgroundImage="url("+PH+")";
+render();
+</script></body></html>
