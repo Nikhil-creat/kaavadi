@@ -1,0 +1,6 @@
+(function(){if(!window.KAI||!KAI.ready())return;var d=document,b=d.createElement("button");b.className="kai-fab";b.textContent="Ask AI";b.setAttribute("aria-label","Open AI assistant");
+var p=d.createElement("div");p.className="kai-p";p.hidden=true;p.innerHTML='<div class="kai-h"><b>Kaavadi AI</b><button aria-label="Close">&times;</button></div><div class="kai-l"></div><form><input maxlength="300" placeholder="Ask about hiring, ID cards..." aria-label="Message"><button>Send</button></form>';
+d.body.appendChild(b);d.body.appendChild(p);var l=p.querySelector(".kai-l"),f=p.querySelector("form"),i=p.querySelector("input");
+function add(c,t){var m=d.createElement("div");m.className="kai-m "+c;m.textContent=t;l.appendChild(m);l.scrollTop=l.scrollHeight}
+b.onclick=function(){p.hidden=!p.hidden;if(!p.hidden&&!l.children.length)add("a","Hi! Ask me about delivery partner jobs, ID cards or verification.");if(!p.hidden)i.focus()};p.querySelector(".kai-h button").onclick=function(){p.hidden=true};
+f.onsubmit=function(e){e.preventDefault();var t=i.value.trim();if(!t)return;i.value="";add("u",t);add("a","...");KAI.chat(t,null).then(function(r){l.lastChild.textContent=r.answer}).catch(function(x){l.lastChild.textContent="Sorry: "+x.message})}})();

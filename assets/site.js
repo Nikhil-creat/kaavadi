@@ -25,7 +25,6 @@ T.onclick=function(){var p=T.getAttribute("aria-pressed")==="true";try{localStor
 /* contact form -> WhatsApp */
 $("cf").addEventListener("submit",function(e){e.preventDefault();var f=e.target,t="Hi, I am "+f.elements.n.value.trim()+" ("+f.elements.p.value.trim()+"). I want to: "+f.elements.t.value+"."+(f.elements.m.value.trim()?" "+f.elements.m.value.trim():"");window.open("https://wa.me/916300556301?text="+encodeURIComponent(t),"_blank","noopener")});
 /* backend status */
-var api=window.KAAVADI_API||"",st=$("st");
-if(api)fetch(api+"/api/health").then(function(r){return r.json()}).then(function(j){st.textContent="Backend online: "+(j.providers.join(", ")||"no keys");st.classList.add("on")}).catch(function(){st.textContent="Backend offline (Studio still works)"});else st.textContent="Backend not configured";
+var st=$("st"),m=window.KAI?KAI.mode():"none";st.textContent=m==="none"?"AI: not connected":m==="keys"?"AI: online (browser keys)":"AI: online ("+m+")";if(m!=="none")st.classList.add("on");
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();

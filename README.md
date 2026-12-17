@@ -12,10 +12,12 @@ Verifiable employee ID cards for Kaavadi Quick Express Delivery: full-data signe
 ## Pages
 ```
 index.html      landing page (Spline 3D hero, platform, credentials, projects, FAQ, WhatsApp contact)
-studio.html     ID Studio: generator, roster, AI assistant, photo check
+studio.html     ID Studio: generator, roster, templates, AI assistant, photo check
 verify.html     public verification page + camera scanner
 assets/         app.js (studio), idcore.js (crypto, QR payload, barcode), site.js/css (landing)
-backend/        FastAPI: /api/chat (agent + RAG), /api/extract, /api/photo-check, /api/health
+assets/ai.js    browser AI engine (agent, RAG, providers, model auto-detect)
+worker/         Cloudflare Worker AI proxy
+backend/        optional FastAPI version of the agent
 ```
 
 ## How a card works
@@ -29,6 +31,7 @@ backend/        FastAPI: /api/chat (agent + RAG), /api/extract, /api/photo-check
 2. Pick the **Designation**: level and ID code (MGR, SUP, DLP, SPT, ADM) follow. Typing the code does the reverse
 3. Or paste their details into **Auto-fill**
 4. Upload a photo (auto square crop), **Save**, then **Print or save as PDF**. **Print all** exports the whole roster
+5. Bulk: **Import CSV** (`name,role,phone,email,branch`). Voice: say the details in English, Telugu or Hindi. **Roster insights** lists cards expiring in 30 days
 
 ## Make QR verification trusted (one-time)
 1. Open the Studio. A signing key is created in your browser
@@ -39,14 +42,22 @@ Unknown key = UNVERIFIED. Edited data = TAMPERED.
 ## Landing page notes
 Spline scene is lazy-loaded after page load, skipped on Save-Data or reduced motion, and has a 3D on/off toggle. Pinned `@splinetool/viewer@2.0.225` from jsDelivr.
 
-## AI backend (optional)
-- Agentic AI: ReAct-style loop (max 4 steps) with `search_policies` and `validate_card`
-- RAG: TF-IDF retrieval over `backend/data/*.md` (SAMPLE policies, edit them)
-- Photo check: 3x3 Laplacian and Sobel convolutions (not a trained network)
-- LLMs: Groq, Gemini or Anthropic from your keys, with fallback. Groq and Gemini have free tiers
+## AI: free keys, auto-detected models
+Open **ID Studio > AI assistant > AI settings** and paste any free key: [Groq](https://console.groq.com/keys), [Gemini](https://aistudio.google.com/apikey) or Anthropic (needs paid credits). Press **Save and auto-detect models**: the app asks each provider which models your key can use and picks the best one. If a model is retired later it re-detects by itself and retries. Keys stay in your browser (localStorage), so only add them on your own device.
 
-Local: `cp backend/.env.example backend/.env`, add a key, `docker compose up --build` (web :8080, API :8000).
-Deploy: Render > New > Blueprint (`render.yaml`), then set the API URL in `config.js`.
+What the AI does: tool-using agent with RAG over `backend/data/policies.md` plus your own notes (AI settings > Custom knowledge), card validation, auto-fill of new joiners from text or voice, and an optional vision review of ID photos (Gemini or Claude). Providers fall back to each other automatically.
+
+### Public AI for visitors without exposing keys (free)
+Deploy `worker/index.js` as a Cloudflare Worker, add your keys as secrets, and set `KAAVADI_PROXY` in `config.js`. Visitors then get the landing-page "Ask AI" assistant while the keys stay on Cloudflare. Origin check, input limits and rate limiting are built in.
+1. dash.cloudflare.com > Workers & Pages > Create > Hello World > Deploy, then Edit code, paste `worker/index.js`, Deploy
+2. Settings > Variables and Secrets: add secrets `GROQ_API_KEY`, `GEMINI_API_KEY` (and `ANTHROPIC_API_KEY`), plus variable `ALLOWED_ORIGINS` = `https://nikhil-creat.github.io`
+3. Copy the `*.workers.dev` URL into `config.js` as `KAAVADI_PROXY`, push
+
+### Optional self-hosted backend
+`backend/` is a FastAPI version of the same agent (Docker, Render blueprint). Set `KAAVADI_API` in `config.js` to use it.
+
+## Role templates
+Each role has its own colours and footer tag (Manager slate, Supervisor teal, Delivery Partner green and orange, Support indigo, Admin crimson). Edit them in **Card templates by role**: pick a role, change colours or tag, or apply a preset. Add custom roles with their own ID code and level. Templates and roles travel with **Export roster**.
 
 ## Security
 Keys stay on the server. The signing key stays in your browser. Rate limit and upload caps protect the API. All user data is rendered with escaping.

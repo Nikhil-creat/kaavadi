@@ -1,0 +1,7 @@
+name = "kaavadi-ai"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://nikhil-creat.github.io"
+# Add secrets with: wrangler secret put GROQ_API_KEY  (also GEMINI_API_KEY, ANTHROPIC_API_KEY)
