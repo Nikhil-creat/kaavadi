@@ -1,0 +1,15 @@
+{
+  "name": "kaavadi",
+  "private": true,
+  "description": "Kaavadi ID Studio: verifiable employee ID cards",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/unit.js",
+    "test:e2e": "node tests/e2e.js",
+    "serve": "python3 -m http.server 8765"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "puppeteer-core": "^26.3.0"
+  }
+}

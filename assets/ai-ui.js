@@ -3,9 +3,9 @@ var P=["groq","gemini","anthropic"],log=$("log");
 function mt(){var m=KAI.mode();return m==="keys"?"Browser keys: "+KAI.avail().join(", "):m==="proxy"?"Proxy":m==="api"?"Backend API":"Not connected"}
 function status(){var c=KAI.cfg(),a=c.auto||{},m=c.models||{};$("aimode").textContent=mt();if($("status"))$("status").textContent="AI: "+mt();
 $("aimodels").textContent=KAI.avail().length?"Models in use: "+KAI.avail().map(function(p){return p+" = "+(m[p]||a[p]||KAI.MODELS[p])+(m[p]?" (manual)":a[p]?" (auto)":" (default)")}).join(" | "):""}
-function fill(){var c=KAI.cfg(),k=c.keys||{},m=c.models||{};P.forEach(function(p){$("k-"+p).value=k[p]||"";$("m-"+p).value=m[p]||""});$("kb").value=c.kb||"";status()}
+function fill(){var c=KAI.cfg(),k=c.keys||{},m=c.models||{};P.forEach(function(p){$("k-"+p).value=k[p]||"";$("m-"+p).value=m[p]||""});$("kbtext").value=c.kb||"";status()}
 function add(c,t,meta){var d=document.createElement("div");d.className="msg "+c;d.textContent=t;if(meta){var s=document.createElement("small");s.textContent=meta;d.appendChild(s)}log.appendChild(d);log.scrollTop=log.scrollHeight}
-$("aisave").onclick=async function(){var c=KAI.cfg();c.keys={};c.models={};P.forEach(function(p){var k=$("k-"+p).value.trim(),m=$("m-"+p).value.trim();if(k)c.keys[p]=k;if(m)c.models[p]=m});c.kb=$("kb").value;KAI.saveCfg(c);status();
+$("aisave").onclick=async function(){var c=KAI.cfg();c.keys={};c.models={};P.forEach(function(p){var k=$("k-"+p).value.trim(),m=$("m-"+p).value.trim();if(k)c.keys[p]=k;if(m)c.models[p]=m});c.kb=$("kbtext").value;KAI.saveCfg(c);status();
 if(!KAI.avail().length)return add("a","No key entered. Paste at least one key.");add("a","Detecting the best model for each key...");
 var r=await KAI.detectModels();status();var bad=Object.keys(r.errors);add("a",bad.length?"Could not list models for: "+bad.map(function(p){return p+" ("+r.errors[p]+")"}).join(", ")+". Check the key.":"Saved. Using "+Object.keys(r.models).map(function(p){return r.models[p]}).join(", "))};
 $("aitest").onclick=function(){KAI.ping().then(function(p){add("a","Connected via "+p)}).catch(function(e){add("a","Failed: "+e.message)})};

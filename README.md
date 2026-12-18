@@ -12,7 +12,7 @@ Verifiable employee ID cards for Kaavadi Quick Express Delivery: full-data signe
 ## Pages
 ```
 index.html      landing page (Spline 3D hero, platform, credentials, projects, FAQ, WhatsApp contact)
-studio.html     ID Studio: generator, roster, templates, AI assistant, photo check
+studio.html     ID Studio dashboard: Card, Team, Design, AI, Security tabs + sticky live preview
 verify.html     public verification page + camera scanner
 assets/         app.js (studio), idcore.js (crypto, QR payload, barcode), site.js/css (landing)
 assets/ai.js    browser AI engine (agent, RAG, providers, model auto-detect)
@@ -58,6 +58,16 @@ Deploy `worker/index.js` as a Cloudflare Worker, add your keys as secrets, and s
 
 ## Role templates
 Each role has its own colours and footer tag (Manager slate, Supervisor teal, Delivery Partner green and orange, Support indigo, Admin crimson). Edit them in **Card templates by role**: pick a role, change colours or tag, or apply a preset. Add custom roles with their own ID code and level. Templates and roles travel with **Export roster**.
+
+## Tests
+```
+node tests/unit.js                 # idcore, AI engine, Worker (no dependencies)
+pytest backend -q                  # FastAPI backend
+npm i --no-save puppeteer-core @sparticuz/chromium
+python3 -m http.server 8765 &      # then:
+node tests/e2e.js                  # 55 real-browser checks: forms, templates, roster, CSV, AI (mocked), print PDFs, verify flow, responsive
+```
+GitHub Actions runs these on every push (`.github/workflows/test.yml`).
 
 ## Security
 Keys stay on the server. The signing key stays in your browser. Rate limit and upload caps protect the API. All user data is rendered with escaping.
