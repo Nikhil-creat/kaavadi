@@ -21,7 +21,7 @@
 <div class="tool"><b>Employee details</b><div class="grid" id="form"></div>
 <div class="btns"><button onclick="window.print()">Print or save PDF</button><button class="alt" id="up">Upload photo</button><button class="alt" onclick="resetAll()">Reset</button></div></div>
 <div class="tool"><b>Photo check</b><p class="sub">Instant on-device check (Laplacian and Sobel convolutions) plus an optional AI vision review with Gemini or Claude.</p>
-<div class="btns" style="margin-top:0"><button class="alt" onclick="document.getElementById('pc').click()">Choose photo</button><button class="alt" id="pai" hidden>AI review</button><button id="puse" hidden>Use as ID photo</button></div><div class="pc" id="pres"></div></div>
+<div class="btns" style="margin-top:0"><button class="alt" onclick="document.getElementById('pc').click()">Choose photo</button><button class="alt" id="pcnn" hidden>CNN check (cloud)</button><button class="alt" id="pai" hidden>AI review</button><button id="puse" hidden>Use as ID photo</button></div><div class="pc" id="pres"></div></div>
 </div>
 
 <div class="panel" id="p-team">
@@ -29,6 +29,8 @@
 <div class="rl" id="rlist"></div><p class="sub" id="ins" style="margin:0"></p>
 <div class="btns"><button class="alt" id="sv">Save</button><button class="alt" id="dl">Delete</button><button class="alt" id="pa">Print all</button><button class="alt" id="pa4">Print A4 sheet</button></div>
 <div class="btns"><button class="alt" id="ex">Export roster</button><button class="alt" id="im">Import roster</button><button class="alt" id="ecsv">Export CSV</button><button class="alt" id="icsv">Import CSV</button></div></div>
+<div class="tool"><b>Card control (Cloudflare)</b><p class="sub">Revoke a lost card so every verify page shows REVOKED, and see who scanned what. Needs the Worker and your admin token (Security tab).</p>
+<div class="btns" style="margin-top:0"><button class="alt" id="rv">Revoke this card</button><button class="alt" id="rs">Restore</button><button class="alt" id="sl">Scan log</button></div><pre class="sub" id="adm" style="white-space:pre-wrap;margin:.7rem 0 0;font-family:inherit"></pre></div>
 <p class="sub">Print all makes one CR80 card per page. Print A4 sheet puts 9 cards per page (fronts first, then mirrored backs for duplex cutting).</p>
 </div>
 
@@ -47,7 +49,7 @@
 <details><summary>Models and knowledge base</summary><div class="grid"><label>Groq model<input id="m-groq" placeholder="auto-detect"></label><label>Gemini model<input id="m-gemini" placeholder="auto-detect"></label><label>Anthropic model<input id="m-anthropic" placeholder="auto-detect"></label></div><label style="margin-top:.7rem">Custom knowledge (markdown, added to RAG)<textarea id="kbtext" rows="4" placeholder="## Night shift&#10;Riders get ..."></textarea></label></details>
 <p class="sub" id="aimodels"></p><div class="btns"><button id="aisave">Save and auto-detect models</button><button class="alt" id="aitest">Test connection</button><button class="alt" id="aiclear">Clear keys</button></div></div>
 <div class="tool"><b>Assistant (agent + RAG)</b><div class="chat" id="log" aria-live="polite"></div>
-<div class="row2" style="margin-top:.7rem"><select id="prov" style="max-width:140px" aria-label="Provider"><option value="auto">Auto</option><option value="groq">Groq</option><option value="gemini">Gemini</option><option value="anthropic">Anthropic</option></select><input id="q" placeholder="Ask something..." maxlength="1000" aria-label="Message"><button id="send">Send</button></div>
+<div class="row2" style="margin-top:.7rem"><select id="prov" style="max-width:140px" aria-label="Provider"><option value="auto">Auto</option><option value="groq">Groq</option><option value="gemini">Gemini</option><option value="anthropic">Anthropic</option><option value="cloudflare">Workers AI</option></select><input id="q" placeholder="Ask something..." maxlength="1000" aria-label="Message"><button id="send">Send</button></div>
 <div class="chips"><button data-q="Check my ID card for mistakes">Check my ID card</button><button data-q="What should I do if my ID card is lost?">Lost card?</button><button data-q="What documents do delivery partners need?">Partner documents</button></div></div>
 </div>
 
@@ -55,6 +57,8 @@
 <div class="tool"><b>Trust your cards (one-time setup)</b><p class="sub">Cards are signed with a key created in this browser. The verify page trusts only keys listed in <code>keys.json</code>.</p>
 <ol class="st"><li>Press <b>Copy keys.json entry</b></li><li>Paste it inside <code>keys.json</code> in your repo and push</li><li>Press <b>Backup key</b> and keep the file private</li></ol>
 <div class="btns"><button id="ck">Copy keys.json entry</button><button class="alt" id="kb">Backup key</button><button class="alt" id="kr">Restore key</button></div></div>
+<div class="tool"><b>Cloudflare admin</b><p class="sub" id="cfst">Worker: not configured</p><label>Admin token<input type="password" id="atok" autocomplete="off" placeholder="the ADMIN_TOKEN secret"></label>
+<div class="btns"><button id="atsave">Save token</button><button class="alt" id="kbsync">Sync knowledge to cloud (semantic RAG)</button></div><p class="sub" style="margin-top:.6rem">The token stays in this browser. It unlocks revoke, restore, scan log and knowledge sync on your Worker.</p></div>
 <div class="tool"><b>Device features</b><div class="btns" style="margin-top:0"><button class="alt" id="inst" hidden>Install app</button><button class="alt" id="nfc" hidden>Write NFC tag</button></div><p class="sub" style="margin-top:.7rem">NFC writing works in Chrome on Android with an NTAG215 or larger tag. Install adds the Studio to your home screen and works offline.</p></div>
 </div>
 <input type="file" id="pic" accept="image/*" hidden><input type="file" id="pc" accept="image/*" hidden><input type="file" id="rf" accept="application/json" hidden><input type="file" id="kf" accept="application/json" hidden><input type="file" id="cf2" accept=".csv,text/csv" hidden>
@@ -68,5 +72,6 @@
 <script src="assets/app.js"></script>
 <script src="assets/ai.js"></script>
 <script src="assets/ai-ui.js"></script>
+<script src="assets/cloud.js"></script>
 <script src="assets/studio-ui.js"></script>
 </body></html>

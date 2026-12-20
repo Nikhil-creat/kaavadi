@@ -47,11 +47,21 @@ Open **ID Studio > AI assistant > AI settings** and paste any free key: [Groq](h
 
 What the AI does: tool-using agent with RAG over `backend/data/policies.md` plus your own notes (AI settings > Custom knowledge), card validation, auto-fill of new joiners from text or voice, and an optional vision review of ID photos (Gemini or Claude). Providers fall back to each other automatically.
 
-### Public AI for visitors without exposing keys (free)
-Deploy `worker/index.js` as a Cloudflare Worker, add your keys as secrets, and set `KAAVADI_PROXY` in `config.js`. Visitors then get the landing-page "Ask AI" assistant while the keys stay on Cloudflare. Origin check, input limits and rate limiting are built in.
-1. dash.cloudflare.com > Workers & Pages > Create > Hello World > Deploy, then Edit code, paste `worker/index.js`, Deploy
-2. Settings > Variables and Secrets: add secrets `GROQ_API_KEY`, `GEMINI_API_KEY` (and `ANTHROPIC_API_KEY`), plus variable `ALLOWED_ORIGINS` = `https://nikhil-creat.github.io`
-3. Copy the `*.workers.dev` URL into `config.js` as `KAAVADI_PROXY`, push
+### Cloudflare edge (Worker + D1 + KV + Workers AI)
+`worker/index.js` is the edge API. Free tier is enough. It adds:
+- **Card revocation:** revoke a lost card in Studio (Team tab) and every verify page shows REVOKED, even though the signature is still valid
+- **Scan log:** verify pages log VERIFIED / EXPIRED / UNVERIFIED / TAMPERED / REVOKED per employee ID (no names, no personal data)
+- **Semantic RAG:** policies are embedded with `@cf/baai/bge-base-en-v1.5`, stored in D1 and merged with the browser's keyword search
+- **CNN photo check:** `@cf/facebook/detr-resnet-50` (ResNet-50 backbone) counts people and checks framing; `@cf/microsoft/resnet-50` adds a classification label
+- **LLM proxy** for Groq, Gemini, Anthropic and Workers AI (free fallback), keys kept as secrets, origin check, input limits, KV rate limiting
+
+Already created in the account: D1 `kaavadi-db` (tables from `worker/schema.sql`) and KV `kaavadi-kv`. To deploy (dashboard, works on a phone):
+1. Workers & Pages > Create > Worker named `kaavadi-ai` > Edit code > paste `worker/index.js` > Deploy
+2. Settings > Bindings: D1 database `DB` = kaavadi-db, KV namespace `KV` = kaavadi-kv, Workers AI `AI`
+3. Settings > Variables and Secrets: secret `ADMIN_TOKEN` (long random, e.g. `openssl rand -hex 24`), variable `ALLOWED_ORIGINS` = `https://nikhil-creat.github.io`, optional secrets `GROQ_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`
+4. Put the `*.workers.dev` URL in `config.js` as `KAAVADI_PROXY`, push
+5. Studio > Security: paste the admin token, then **Sync knowledge to cloud**
+Check `https://<worker>/health` shows `d1`, `kv`, `ai` as true.
 
 ### Optional self-hosted backend
 `backend/` is a FastAPI version of the same agent (Docker, Render blueprint). Set `KAAVADI_API` in `config.js` to use it.
@@ -65,7 +75,7 @@ node tests/unit.js                 # idcore, AI engine, Worker (no dependencies)
 pytest backend -q                  # FastAPI backend
 npm i --no-save puppeteer-core @sparticuz/chromium
 python3 -m http.server 8765 &      # then:
-node tests/e2e.js                  # 55 real-browser checks: forms, templates, roster, CSV, AI (mocked), print PDFs, verify flow, responsive
+node tests/e2e.js                  # 68 real-browser checks: forms, templates, roster, CSV, AI (mocked), print PDFs, verify flow, responsive
 ```
 GitHub Actions runs these on every push (`.github/workflows/test.yml`).
 

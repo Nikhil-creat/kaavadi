@@ -14,7 +14,7 @@ video{width:100%;border-radius:12px;margin-top:12px}p.n{color:#9aa0bd;font-size:
 </style></head><body>
 <header><b>Kaavadi ID verification</b><span><a href="./">Home</a> &nbsp; <a href="studio.html">ID Studio</a></span></header>
 <main id="out"></main>
-<script src="assets/idcore.js"></script>
+<script src="config.js"></script><script src="assets/idcore.js"></script>
 <script>
 (function(){
 var out=document.getElementById("out");
@@ -36,9 +36,14 @@ var sig="UNSIGNED",cls="warn";
 if(o.g&&o.k){var pub=keys[o.k];if(!pub){sig="UNKNOWN SIGNER";cls="warn"}else{var ok=await IDCore.verify(pub,o.m,o.g);sig=ok?"SIGNATURE VALID":"TAMPERED";cls=ok?"ok":"bad"}}
 var ex=pd(f.x),expired=ex&&ex<new Date(),title,c=cls,sub="Signature: "+sig;
 if(cls==="bad"){title="DO NOT TRUST: data was altered"}else if(expired){title="EXPIRED CARD";c="bad"}else if(cls==="ok"){title="VERIFIED EMPLOYEE"}else{title="UNVERIFIED CARD";sub+=". The card could not be matched to a trusted signing key."}
+var px=String(window.KAAVADI_PROXY||"").replace(/\/$/,""),rv=null;
+if(px){try{var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},3500),rr=await fetch(px+"/status/"+encodeURIComponent(f.id),{signal:ac.signal});clearTimeout(tm);if(rr.ok){var rj=await rr.json();if(rj.available!==false)rv=rj.revoked?"revoked":"clear"}else rv="offline"}catch(e){rv="offline"}}
+if(rv==="revoked"){title="REVOKED CARD";c="bad";sub="This card was revoked. Do not accept it. "+sub}
+else if(rv==="clear")sub+=" | Revocation check: clear";else if(rv==="offline")sub+=" | Revocation check unavailable";
+if(px){var res=cls==="bad"?"TAMPERED":rv==="revoked"?"REVOKED":expired?"EXPIRED":cls==="ok"?"VERIFIED":"UNVERIFIED";try{fetch(px+"/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:f.id,result:res})}).catch(function(){})}catch(e){}}
 out.appendChild(badge(c,title,sub));
 out.appendChild(dl([["Name",f.n],["Employee ID",f.id],["Designation",f.r],["Access level",f.l],["Phone",f.p],["Email",f.e],["Branch",f.b],["Joined",f.j],["Issued",f.s],["Valid till",f.x]]));
-out.appendChild(el("p","n","All data is read from the QR code itself and checked with a digital signature. Nothing is sent to a server."));tools()}
+out.appendChild(el("p","n","All data is read from the QR code itself and the signature is checked on this device."+(px?" For the revocation check and scan log, only the employee ID and the result are sent to Kaavadi's own Cloudflare Worker.":" Nothing is sent to a server.")));tools()}
 catch(e){out.appendChild(badge("bad","Invalid or damaged code"));tools()}}
 main()})();
 </script></body></html>

@@ -43,8 +43,12 @@ async function heal(p,s,m,im){try{return await direct(p,s,m,im)}catch(e){if(!hea
 function tok(s){return String(s).toLowerCase().match(/[a-z0-9]+/g)||[]}
 function chunks(t,src){return String(t).split(/\n(?=#)/).map(function(x){return x.trim()}).filter(function(x){return x.length>30}).map(function(x){var tf={},n=0;tok(x).forEach(function(w){tf[w]=(tf[w]||0)+1;n++});return{src:src,text:x,tf:tf,n:n||1}})}
 async function kb(){if(KB)return KB;var t="";try{var r=await fetch(KBURL);if(r.ok)t=await r.text()}catch(e){}KB=chunks(t,"policies.md").concat(chunks(cfg().kb||"","custom notes"));return KB}
-async function search(q,k){var d=await kb(),N=d.length||1,df={};d.forEach(function(c){Object.keys(c.tf).forEach(function(w){df[w]=(df[w]||0)+1})});var qt=tok(q);
+async function lexical(q,k){var d=await kb(),N=d.length||1,df={};d.forEach(function(c){Object.keys(c.tf).forEach(function(w){df[w]=(df[w]||0)+1})});var qt=tok(q);
 return d.map(function(c){var s=0;qt.forEach(function(w){if(c.tf[w])s+=(c.tf[w]/c.n)*Math.log(1+N/(1+(df[w]||0)))});return{source:c.src,text:c.text.slice(0,700),score:Math.round(s*1000)/1000}}).filter(function(x){return x.score>0}).sort(function(a,b){return b.score-a.score}).slice(0,k||3)}
+async function semantic(q){if(!proxy())return[];try{var c=new AbortController(),tm=setTimeout(function(){c.abort()},3500),r=await fetch(proxy()+"/kb/search?q="+encodeURIComponent(q),{signal:c.signal});clearTimeout(tm);if(!r.ok)return[];var j=await r.json();return(j.results||[]).map(function(x){return{source:x.source,text:String(x.text).slice(0,700),score:x.score,via:"semantic"}})}catch(e){return[]}}
+async function search(q,k){k=k||3;var s=await semantic(q),l=await lexical(q,k),out=s.slice(),seen={};s.forEach(function(x){seen[x.text.slice(0,60)]=1});l.forEach(function(x){if(!seen[x.text.slice(0,60)])out.push(x)});return out.slice(0,k)}
+async function kbChunks(){var d=await kb();return d.map(function(c){return{source:c.src,text:c.text}})}
+async function cnn(img){if(!proxy())throw new Error("Cloud CNN needs the Cloudflare Worker (set KAAVADI_PROXY in config.js)");var r=await fetch(proxy()+"/vision/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:img})});return ok(r)}
 /* tool: validate card */
 function pd(s){var m=String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?new Date(+m[3],+m[2]-1,+m[1]):null}
 function validate(c){var i=[],ph=String(c.phone||"").replace(/\D/g,"");if(ph.length===12&&ph.indexOf("91")===0)ph=ph.slice(2);
@@ -81,6 +85,6 @@ for(y=0;y<h-2;y++)for(x=0;x<cw;x++){var m=Math.hypot(gx[y*cw+x],gy[y*cw+x]);tot+
 for(y=0;y<h;y++)for(x=0;x<w;x++)if(y<30||(y<150&&(x<30||x>=w-30)))ring.push(gr[y*w+x]);var rm=0,rs=0;ring.forEach(function(v){rm+=v});rm/=ring.length;ring.forEach(function(v){rs+=(v-rm)*(v-rm)});rs=Math.sqrt(rs/ring.length);
 var c=[["Resolution",Math.min(ow,oh)>=400,ow+"x"+oh+"px (min 400px)"],["Brightness",mean>=80&&mean<=210,"mean "+Math.round(mean)+"/255"],["Sharpness",lv>=100,"Laplacian variance "+Math.round(lv)+" (min 100)"],["Plain background",rs<55,"border spread "+Math.round(rs)+" (max 55)"],["Subject centred",Math.abs(cx-.5)<.12,"offset "+Math.abs(cx-.5).toFixed(2)+" (max 0.12)"]];
 return{score:Math.round(100*c.filter(function(z){return z[1]}).length/c.length),checks:c.map(function(z){return{name:z[0],ok:z[1],detail:z[2]}})}}
-var A={ready:ready,mode:mode,avail:avail,cfg:cfg,saveCfg:saveCfg,chat:chat,extract:extract,reviewPhoto:reviewPhoto,ping:ping,detectModels:detect,pick:pick,analyze:analyze,search:search,validate:validate,resetKB:function(){KB=null},MODELS:MODELS};
+var A={ready:ready,mode:mode,avail:avail,cfg:cfg,saveCfg:saveCfg,chat:chat,extract:extract,reviewPhoto:reviewPhoto,ping:ping,cnn:cnn,kbChunks:kbChunks,hasProxy:function(){return!!proxy()},detectModels:detect,pick:pick,analyze:analyze,search:search,validate:validate,resetKB:function(){KB=null},MODELS:MODELS};
 if(typeof module!=="undefined"&&module.exports)module.exports=A;else g.KAI=A;
 })(typeof window!=="undefined"?window:globalThis);

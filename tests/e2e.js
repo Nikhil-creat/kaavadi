@@ -23,8 +23,8 @@ function mockAI(req){const u=req.url(),m=req.method();if(m==="OPTIONS")return re
  return req.respond({status:404,headers:CORS,body:"{}"})}
 (async()=>{
 const br=await pp.launch({executablePath:await chromium.executablePath(),args:[...chromium.args,"--no-sandbox"],headless:"shell"});
-async function page(w,h,extra){const p=await br.newPage();const errs=[];p.errs=errs;await p.setRequestInterception(true);
- p.on("request",r=>{const u=r.url();if(u.startsWith(BASE)||u.startsWith("data:")||u.startsWith("blob:")){if(extra&&extra(r))return;return r.continue()}
+async function page(w,h,extra,cloud){const p=await br.newPage();const errs=[];p.errs=errs;await p.setBypassServiceWorker(true);await p.setRequestInterception(true);
+ p.on("request",r=>{const u=r.url();if(cloud&&cloud(r))return;if(u.startsWith(BASE)||u.startsWith("data:")||u.startsWith("blob:")){if(extra&&extra(r))return;return r.continue()}
   if(/api\.groq\.com|generativelanguage|api\.anthropic\.com/.test(u))return mockAI(r);r.abort()});
  p.on("pageerror",e=>errs.push(e.message));p.on("dialog",d=>d.accept());
  await p.setViewport({width:w,height:h,deviceScaleFactor:1,isMobile:w<600,hasTouch:w<600});return p}
@@ -99,6 +99,47 @@ let v=await vp(url,{[key.kid]:key.pub});ok("verify: signed card is VERIFIED",/VE
 v=await vp(url,{});ok("verify: unknown key => UNVERIFIED",/UNVERIFIED CARD/.test(v.t),v.t.slice(0,80));await v.q.close();
 const flip=url.slice(0,-6)+(url.slice(-6,-5)==="A"?"B":"A")+url.slice(-5);v=await vp(flip,{[key.kid]:key.pub});ok("verify: a flipped character is never accepted as VERIFIED",!/VERIFIED EMPLOYEE/.test(v.t),v.t.slice(0,90));await v.q.close();
 const tam=BASE+"/verify.html#"+await ev(p,async()=>{const o=await IDCore.unpack(KID.url().split("#")[1]);o.m=o.m.replace(/"r":"[^"]*"/,'"r":"Admin"');return IDCore.pack(o)});v=await vp(tam,{[key.kid]:key.pub});ok("verify: edited data with a valid old signature => TAMPERED",/DO NOT TRUST/.test(v.t)&&/TAMPERED/.test(v.t),v.t.slice(0,120));await v.q.close();
+
+/* ---------- CLOUDFLARE (mocked Worker) ---------- */
+const PXY="https://kaavadi-ai.test.workers.dev",CL={revoked:new Set(),scans:[],kb:0,kbq:0,auth:[]};
+const cloudMock=(req)=>{const u=req.url(),m=req.method();
+ if(u===BASE+"/config.js"){req.respond({status:200,contentType:"application/javascript",body:`window.KAAVADI_PROXY="${PXY}";window.KAAVADI_API="";`});return true}
+ if(!u.startsWith(PXY))return false;const path=u.slice(PXY.length).split("?")[0];
+ if(m==="OPTIONS"){req.respond({status:204,headers:CORS});return true}
+ const j=(o,s=200)=>{req.respond({status:s,contentType:"application/json",headers:CORS,body:JSON.stringify(o)});return true};
+ let b={};try{b=JSON.parse(req.postData()||"{}")}catch(e){}
+ if(path==="/health")return j({ok:true,providers:["groq","cloudflare"],d1:true,kv:true,ai:true});
+ let mm=path.match(/^\/status\/(.+)$/);if(mm)return j({id:mm[1],revoked:CL.revoked.has(mm[1].toUpperCase()),available:true});
+ if(path==="/scan"){CL.scans.push(b);return j({ok:true})}
+ if(path==="/kb/search"){CL.kbq++;return j({results:[{source:"policies.md",text:"## ID card rules\nReport a lost card to the helpline 9666918823 immediately. (cloud semantic)",score:.8}],available:true})}
+ if(path==="/vision/check")return j({available:true,persons:1,box:{xmin:120,ymin:40,xmax:480,ymax:700},classes:[{label:"suit",score:.6}]});
+ if(path.startsWith("/admin/")){const a=req.headers().authorization||"";CL.auth.push(a);if(a!=="Bearer test-admin-token")return j({error:"unauthorized"},401);
+  if(path==="/admin/revoke"){CL.revoked.add(b.id.toUpperCase());return j({ok:true})}if(path==="/admin/restore"){CL.revoked.delete(b.id.toUpperCase());return j({ok:true})}
+  if(path==="/admin/revoked")return j({revoked:[...CL.revoked].map(id=>({emp_id:id}))});
+  if(path==="/admin/scans"){const c={};CL.scans.forEach(s=>c[s.result]=(c[s.result]||0)+1);return j({recent:CL.scans.map(s=>({emp_id:s.id,result:s.result,ts:"2026-12-19T10:00:00Z"})).reverse(),stats:Object.entries(c).map(([result,n])=>({result,n}))})}
+  if(path==="/admin/kb"){CL.kb=b.chunks.length;return j({ok:true,chunks:b.chunks.length})}}
+ return j({error:"not found"},404)};
+let c1=await page(1366,900,null,cloudMock);await c1.goto(BASE+"/studio.html#secure",{waitUntil:"load"});await sl(1500);const cid=await ev(c1,()=>D.empId);
+ok("cloud: Security tab shows Worker health with D1, KV and Workers AI",/Worker online \| D1 yes \| KV yes \| Workers AI yes/.test(await ev(c1,()=>document.getElementById("cfst").textContent)),await ev(c1,()=>document.getElementById("cfst").textContent));
+await ev(c1,()=>document.querySelector('[data-t="team"]').click());await ev(c1,()=>document.getElementById("rv").click());await sl(700);
+ok("cloud: revoke without a token is refused with a clear message",/admin token/i.test(await ev(c1,()=>document.querySelector(".toast")?document.querySelector(".toast").textContent:"")),await ev(c1,()=>document.getElementById("toasts").textContent));
+await ev(c1,()=>document.querySelector('[data-t="secure"]').click());await c1.type("#atok","wrong-token");await ev(c1,()=>document.getElementById("atsave").click());
+await ev(c1,()=>document.querySelector('[data-t="team"]').click());await ev(c1,()=>document.getElementById("rv").click());await sl(700);ok("cloud: wrong token => unauthorized",/unauthorized/.test(await ev(c1,()=>document.getElementById("toasts").textContent)));
+await ev(c1,()=>{localStorage.setItem("kaavadi-admin","test-admin-token")});await ev(c1,()=>document.getElementById("rv").click());await sl(800);
+ok("cloud: revoke sends bearer token and registers the card",CL.revoked.has(cid)&&CL.auth.includes("Bearer test-admin-token"),[...CL.revoked].join());
+const curl=await ev(c1,()=>KID.url()),ckey=await ev(c1,()=>JSON.parse(localStorage.getItem("kaavadi-key")));
+const cv=async()=>{const q=await page(390,800,r=>{if(r.url().endsWith("keys.json")){r.respond({status:200,contentType:"application/json",body:JSON.stringify({[ckey.kid]:ckey.pub})});return true}},cloudMock);await q.goto(curl.replace(/^https?:\/\/[^/]+\/[^#]*?verify\.html/,BASE+"/verify.html"),{waitUntil:"load"});await sl(1300);const tx=await q.evaluate(()=>document.querySelector(".badge").textContent);return{q,tx}};
+let cvp=await cv();ok("cloud: verify page shows REVOKED for a revoked (but validly signed) card",/REVOKED CARD/.test(cvp.tx)&&/do not accept/i.test(cvp.tx),cvp.tx.slice(0,100));await cvp.q.screenshot({path:OUT+"/verify-revoked.png"});await cvp.q.close();
+await ev(c1,()=>document.getElementById("rs").click());await sl(700);cvp=await cv();ok("cloud: after restore the card verifies again with revocation check clear",/VERIFIED EMPLOYEE/.test(cvp.tx)&&/Revocation check: clear/.test(cvp.tx),cvp.tx.slice(0,120));await cvp.q.close();
+ok("cloud: verify pages logged REVOKED then VERIFIED scans",CL.scans.map(s=>s.result).join()==="REVOKED,VERIFIED"&&CL.scans[0].id===cid,JSON.stringify(CL.scans));
+await ev(c1,()=>document.getElementById("sl").click());await sl(700);const sl1=await ev(c1,()=>document.getElementById("adm").textContent);ok("cloud: scan log shows stats and recent scans",/REVOKED 1/.test(sl1)&&/VERIFIED 1/.test(sl1)&&sl1.includes(cid),sl1.slice(0,120));
+await ev(c1,()=>{document.querySelector('[data-t="ai"]').click();document.querySelector("#p-ai details").open=true});await c1.type("#k-groq","gsk_test");await ev(c1,()=>document.getElementById("aisave").click());await sl(1200);
+await ev(c1,()=>document.querySelector('[data-t="secure"]').click());await ev(c1,()=>document.getElementById("kbsync").click());await sl(900);ok("cloud: knowledge sync uploads RAG chunks",CL.kb>=5,CL.kb);
+await ev(c1,()=>document.querySelector('[data-t="ai"]').click());await c1.type("#q","What if my card is lost?");await c1.keyboard.press("Enter");await sl(1800);ok("cloud: agent uses semantic /kb/search (hybrid RAG)",CL.kbq>=1&&/helpline 9666918823/.test(await ev(c1,()=>document.getElementById("log").textContent)),CL.kbq);
+await ev(c1,()=>document.querySelector('[data-t="card"]').click());await(await c1.$("#pc")).uploadFile(path.join(ROOT,"assets/photo.jpg"));await sl(1000);
+ok("cloud: CNN button appears when the Worker is configured",await ev(c1,()=>!document.getElementById("pcnn").hidden));
+await ev(c1,()=>document.getElementById("pcnn").click());await sl(1200);const cnn=await ev(c1,()=>document.getElementById("pres").textContent);ok("cloud: CNN result rows (one person, size, centred)",/Exactly one person: found 1/.test(cnn)&&/Subject size/.test(cnn)&&/Centred/.test(cnn)&&/suit/.test(cnn),cnn.slice(-200));
+ok("cloud: no JS errors in studio or verify",c1.errs.length===0,c1.errs.join("|"));await c1.close();
 /* ---------- LANDING ---------- */
 let l=await page(1366,800);await l.goto(BASE+"/index.html",{waitUntil:"load"});await sl(1800);
 ok("landing: no JS errors",l.errs.length===0,l.errs.join("|"));
