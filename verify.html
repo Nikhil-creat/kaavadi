@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verify ID | Kaavadi</title><meta name="robots" content="noindex"><meta name="theme-color" content="#424661">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b0d18;color:#e6e8f2;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -10,7 +10,7 @@ main{max-width:520px;margin:0 auto;padding:20px 16px}
 .badge small{display:block;font-size:12px;font-weight:400;margin-top:6px;opacity:.85}
 dl{margin:0;background:#14172b;border:1px solid #2c3050;border-radius:12px;padding:6px 14px}dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #2c3050;font-size:14px}dl div:last-child{border:0}dt{color:#9aa0bd}dd{margin:0;text-align:right;word-break:break-all;font-weight:600}
 button,input{font:inherit;border-radius:8px;border:1px solid #2c3050;background:#14172b;color:#fff;padding:10px 14px}button{background:#424661;cursor:pointer;margin:6px 6px 0 0}
-video{width:100%;border-radius:12px;margin-top:12px}p.n{color:#9aa0bd;font-size:13px}
+video{width:100%;border-radius:12px;margin-top:12px}p.n{color:#9aa0bd;font-size:13px}a.rep{display:inline-block;margin:0 0 14px;color:#fbbf24;font-size:13px}
 </style></head><body>
 <header><b>Kaavadi ID verification</b><span><a href="./">Home</a> &nbsp; <a href="studio.html">ID Studio</a></span></header>
 <main id="out"></main>
@@ -42,6 +42,7 @@ if(rv==="revoked"){title="REVOKED CARD";c="bad";sub="This card was revoked. Do n
 else if(rv==="clear")sub+=" | Revocation check: clear";else if(rv==="offline")sub+=" | Revocation check unavailable";
 if(px){var res=cls==="bad"?"TAMPERED":rv==="revoked"?"REVOKED":expired?"EXPIRED":cls==="ok"?"VERIFIED":"UNVERIFIED";try{fetch(px+"/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:f.id,result:res})}).catch(function(){})}catch(e){}}
 out.appendChild(badge(c,title,sub));
+if(!/^VERIFIED/.test(title)){var ra=el("a","rep","Report this card to Kaavadi support");ra.href="https://wa.me/919666918823?text="+encodeURIComponent("Card check problem: "+String(f.id).slice(0,30)+" ("+title+")");ra.target="_blank";ra.rel="noopener";out.appendChild(ra)}
 out.appendChild(dl([["Name",f.n],["Employee ID",f.id],["Designation",f.r],["Access level",f.l],["Phone",f.p],["Email",f.e],["Branch",f.b],["Joined",f.j],["Issued",f.s],["Valid till",f.x]]));
 out.appendChild(el("p","n","All data is read from the QR code itself and the signature is checked on this device."+(px?" For the revocation check and scan log, only the employee ID and the result are sent to Kaavadi's own Cloudflare Worker.":" Nothing is sent to a server.")));tools()}
 catch(e){out.appendChild(badge("bad","Invalid or damaged code"));tools()}}

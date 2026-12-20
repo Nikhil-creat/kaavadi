@@ -9,6 +9,11 @@ Verifiable employee ID cards for Kaavadi Quick Express Delivery: full-data signe
 
 ![Front and back preview](preview.png)
 
+## Docs
+[Deploy guide](docs/DEPLOY.md) | [Architecture](docs/ARCHITECTURE.md) | [Security](docs/SECURITY.md) | [Changelog](CHANGELOG.md)
+
+Helper scripts (Termux friendly): `scripts/ship.sh` (pull, commit, push), `scripts/set-proxy.sh <url>`, `scripts/gen-token.sh`, `scripts/check-worker.sh <url>`.
+
 ## Pages
 ```
 index.html      landing page (Spline 3D hero, platform, credentials, projects, FAQ, WhatsApp contact)
@@ -72,6 +77,7 @@ Each role has its own colours and footer tag (Manager slate, Supervisor teal, De
 ## Tests
 ```
 node tests/unit.js                 # idcore, AI engine, Worker (no dependencies)
+node tests/links.js                # every link, asset, anchor, manifest and service-worker file exists
 pytest backend -q                  # FastAPI backend
 npm i --no-save puppeteer-core @sparticuz/chromium
 python3 -m http.server 8765 &      # then:

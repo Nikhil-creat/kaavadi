@@ -1,0 +1,29 @@
+# Auto-deploys the Cloudflare Worker whenever worker/** changes on main.
+# One-time setup: GitHub repo > Settings > Secrets and variables > Actions > add
+#   CLOUDFLARE_API_TOKEN  (Cloudflare > My Profile > API Tokens > "Edit Cloudflare Workers" template)
+#   CLOUDFLARE_ACCOUNT_ID (Cloudflare dashboard > Workers & Pages > right side "Account ID")
+# Without these secrets the job just prints a notice and succeeds.
+name: deploy-worker
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", ".github/workflows/deploy-worker.yml"]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Notice when secrets are missing
+        if: env.CF_TOKEN == ''
+        run: echo "CLOUDFLARE_API_TOKEN is not set. Skipping deploy. See docs/DEPLOY.md"
+      - name: Deploy Worker
+        if: env.CF_TOKEN != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy
