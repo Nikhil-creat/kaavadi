@@ -1,5 +1,12 @@
 # Changelog
 
+## 9.0
+- Light / Dark / System theme on every page (matches the Kaavadi app), brand presets Kaavadi Red and Brand Green
+- Optional vehicle number: validated, printed on the card instead of branch, signed into the QR, shown on the verify page
+- Verify page in English or Telugu (status, labels and report link)
+- Landing: "The Kaavadi app" section (services and app features), palette entry, nav link
+- 81 real-browser checks, 38 unit tests, link and asset integrity test
+
 ## 8.0 master
 - GitHub Actions auto-deploy for the Cloudflare Worker, Termux helper scripts, deploy/architecture/security docs
 - Verify page: "Report this card" link for any non-verified result

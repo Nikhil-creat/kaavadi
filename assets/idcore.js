@@ -11,9 +11,9 @@ async function genKey(){var k=await crypto.subtle.generateKey(EC,true,["sign","v
 async function kid(p){var h=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(p.x+p.y)));return Array.from(h.slice(0,4)).map(function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
 async function sign(priv,m){var k=await crypto.subtle.importKey("jwk",priv,EC,false,["sign"]);return b64u(await crypto.subtle.sign(SG,k,enc.encode(m)))}
 async function verify(pub,m,sig){var k=await crypto.subtle.importKey("jwk",{kty:pub.kty,crv:pub.crv,x:pub.x,y:pub.y},EC,false,["verify"]);return crypto.subtle.verify(SG,k,unb64u(sig),enc.encode(m))}
-var F={id:"empId",n:"name",r:"role",l:"level",p:"phone",e:"email",b:"branch",j:"joined",s:"issued",x:"valid"};
-var TIERS=[["id","n","r","l","p","e","b","j","s","x"],["id","n","r","l","p","j","s","x"],["id","n","r","l","x"]];
-function message(d,t){var o={v:1};TIERS[t].forEach(function(k){o[k]=d[F[k]]||""});return JSON.stringify(o)}
+var F={id:"empId",n:"name",r:"role",l:"level",p:"phone",e:"email",b:"branch",vh:"vehicle",j:"joined",s:"issued",x:"valid"};
+var TIERS=[["id","n","r","l","p","e","b","vh","j","s","x"],["id","n","r","l","p","vh","j","s","x"],["id","n","r","l","x"]];
+function message(d,t){var o={v:1};TIERS[t].forEach(function(k){var v=d[F[k]];if(k==="vh"&&!v)return;o[k]=v||""});return JSON.stringify(o)}
 async function payload(d,priv,kd,t){var m=message(d,t),o={m:m};if(priv){o.g=await sign(priv,m);o.k=kd}return pack(o)}
 function luhn(s){var sum=0,alt=true;for(var i=s.length-1;i>=0;i--){var n=+s[i];if(alt){n*=2;if(n>9)n-=9}sum+=n;alt=!alt}return(10-sum%10)%10}
 function digits(d){var m=String(d.empId).match(/(\d+)\D*$/),ser=("000000"+(m?m[1]:"0")).slice(-6),lv=(String(d.level).replace(/\D/g,"")||"0")[0];

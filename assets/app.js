@@ -1,8 +1,8 @@
 (function(){
 var $=function(i){return document.getElementById(i)};
 var BASE=[{n:"Manager",c:"MGR",l:"3"},{n:"Supervisor",c:"SUP",l:"2"},{n:"Delivery Partner",c:"DLP",l:"1"},{n:"Support Executive",c:"SPT",l:"1"},{n:"Admin",c:"ADM",l:"4"}],CR=load("kaavadi-roles")||[],ROLES=BASE.concat(CR);
-var L={name:"Full name",empId:"Employee ID",role:"Designation",level:"Access level",phone:"Phone",email:"Email",branch:"Branch",joined:"Joining date",issued:"Issued",valid:"Valid till",helpline:"Helpline",verify:"Verify page URL (in QR)"};
-var DEF={name:"Nikhil Chary Sriramoju",empId:"KVD-MGR-001",role:"Manager",level:"3",phone:"6300556301",email:"sriramojunikhil66@gmail.com",branch:"Thorrur, Telangana",joined:"16/12/2026",issued:"15/12/2026",valid:"14/12/2027",helpline:"9666918823",verify:"https://nikhil-creat.github.io/kaavadi/verify.html"};
+var L={name:"Full name",empId:"Employee ID",role:"Designation",level:"Access level",phone:"Phone",email:"Email",branch:"Branch",vehicle:"Vehicle no. (optional)",joined:"Joining date",issued:"Issued",valid:"Valid till",helpline:"Helpline",verify:"Verify page URL (in QR)"};
+var DEF={name:"Nikhil Chary Sriramoju",empId:"KVD-MGR-001",role:"Manager",level:"3",phone:"6300556301",email:"sriramojunikhil66@gmail.com",branch:"Thorrur, Telangana",vehicle:"",joined:"16/12/2026",issued:"15/12/2026",valid:"14/12/2027",helpline:"9666918823",verify:"https://nikhil-creat.github.io/kaavadi/verify.html"};
 var D=window.D=Object.assign({},DEF),PH="assets/photo.jpg",ROS=[],KEY=null,LAST={},F={},tok=0,timer;
 var TN=["full data","email and branch dropped","minimal data"];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -17,11 +17,11 @@ function dl(n,t,m){var a=document.createElement("a");a.href=URL.createObjectURL(
 function roleBy(f,v){return ROLES.filter(function(r){return r[f]===v})[0]}
 /* form */
 Object.keys(L).forEach(function(k){var l=document.createElement("label");l.textContent=L[k];var i;
-if(k==="role"){i=document.createElement("select");ROLES.forEach(function(r){var o=document.createElement("option");o.textContent=r.n;i.appendChild(o)})}else i=document.createElement("input");
+if(k==="role"){i=document.createElement("select");ROLES.forEach(function(r){var o=document.createElement("option");o.textContent=r.n;i.appendChild(o)})}else{i=document.createElement("input");if(k==="vehicle")i.style.textTransform="uppercase"}
 i.addEventListener("input",function(){onEdit(k,i.value)});l.appendChild(i);$("form").appendChild(l);F[k]=i});
 function setV(k,v){D[k]=v;F[k].value=v}
 function setAll(){Object.keys(L).forEach(function(k){F[k].value=D[k]||""})}
-function onEdit(k,v){D[k]=v;
+function onEdit(k,v){D[k]=k==="vehicle"?v.toUpperCase():v;
 if(k==="role"){var r=roleBy("n",v);if(r){setV("level",r.l);setV("empId",D.empId.replace(/^KVD-[A-Z]+-/,"KVD-"+r.c+"-"))}}
 if(k==="empId"){var m=v.match(/^KVD-([A-Z]+)-/),r2=m&&roleBy("c",m[1]);if(r2){setV("role",r2.n);setV("level",r2.l)}}
 if(k==="issued"&&pd(v))setV("valid",plusYear(v));
@@ -41,7 +41,7 @@ var html='<div class="card front" style="'+cs+'"><div class="strip"></div><div c
 '<svg class="shape" viewBox="0 0 306 485"><path fill="#fff" d="M31,196H125C160,196 172,230 200,263H31Z"/><path style="fill:var(--c1)" d="M190,485V472C190,460 200,457 214,457C238,457 246,442 264,440H306V485Z"/></svg>'+
 '<img class="lg" src="assets/logo-tile.jpg" alt="Kaavadi"><div class="name" style="font-size:'+fs+'px">'+esc(n)+'</div>'+
 '<div class="pill">'+esc(String(d.role).toUpperCase())+' | LEVEL '+esc(d.level)+'</div>'+
-'<div class="kv"><div><b>ID No</b><span>: '+esc(d.empId)+'</span></div><div><b>Joined</b><span>: '+esc(d.joined)+'</span></div><div><b>Phone</b><span>: '+esc(d.phone)+'</span></div><div style="font-size:'+efs+'px"><b>Email</b><span>: '+esc(em)+'</span></div><div><b>Branch</b><span>: '+esc(d.branch)+'</span></div></div>'+
+'<div class="kv"><div><b>ID No</b><span>: '+esc(d.empId)+'</span></div><div><b>Joined</b><span>: '+esc(d.joined)+'</span></div><div><b>Phone</b><span>: '+esc(d.phone)+'</span></div><div style="font-size:'+efs+'px"><b>Email</b><span>: '+esc(em)+'</span></div><div>'+(d.vehicle?'<b>Vehicle</b><span>: '+esc(d.vehicle)+'</span>':'<b>Branch</b><span>: '+esc(d.branch)+'</span>')+'</div></div>'+
 '<div class="bc">'+b.bar+'<i>'+lg+'</i></div><div class="auth">'+esc(T.tag)+'</div></div>'+
 '<div class="card back" style="'+cs+'"><div class="strip"></div><svg class="shape" viewBox="0 0 306 485"><path fill="#fff" d="M0,186C20,170 40,134 85,134H235C265,134 292,128 306,117V335C280,345 265,387 225,387H62C25,387 3,402 0,420Z"/></svg>'+
 '<img class="lgl" src="assets/logo-key.png" alt="Kaavadi"><div class="tc">TERMS &amp; CONDITIONS</div>'+
@@ -104,7 +104,7 @@ window.resetAll=function(){try{localStorage.removeItem("kaavadi-id")}catch(e){}l
 
 /* templates, custom roles, CSV, voice, share, install, insights */
 var TD={MGR:{c1:"#424661",c2:"#19e3a0",tag:"MANAGEMENT"},SUP:{c1:"#0f5e6b",c2:"#fbbf24",tag:"SUPERVISION"},DLP:{c1:"#1f6f3d",c2:"#ff8a00",tag:"FIELD TEAM"},SPT:{c1:"#3b3f9e",c2:"#38bdf8",tag:"SUPPORT"},ADM:{c1:"#7a1f2b",c2:"#f5f5f5",tag:"ADMIN"}};
-var TPL=load("kaavadi-tpl")||{},PRE=[["Slate","#424661","#19e3a0"],["Teal","#0f5e6b","#fbbf24"],["Forest","#1f6f3d","#ff8a00"],["Indigo","#3b3f9e","#38bdf8"],["Crimson","#7a1f2b","#f5f5f5"],["Midnight","#1b2433","#ffd166"]];
+var TPL=load("kaavadi-tpl")||{},PRE=[["Slate","#424661","#19e3a0"],["Teal","#0f5e6b","#fbbf24"],["Forest","#1f6f3d","#ff8a00"],["Indigo","#3b3f9e","#38bdf8"],["Crimson","#7a1f2b","#f5f5f5"],["Midnight","#1b2433","#ffd166"],["Kaavadi Red","#b91c1c","#f59e0b"],["Brand Green","#166534","#fb923c"]];
 function hexOk(h){return/^#[0-9a-f]{6}$/i.test(h)}
 function lum(r,g,b){return(.299*r+.587*g+.114*b)/255}
 function darken(h){var n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255,k=0;while(lum(r,g,b)>.38&&k++<14){r*=.88;g*=.88;b*=.88}return"#"+[r,g,b].map(function(x){return("0"+Math.round(x).toString(16)).slice(-2)}).join("")}
@@ -135,7 +135,7 @@ $("icsv").onclick=function(){$("cf2").click()};
 $("cf2").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var ls=r.result.split(/\r?\n/).filter(Boolean),n=0,mx=serial(D.empId),t=fd(new Date());if(ls.length&&/name/i.test(ls[0]))ls.shift();
 ROS.forEach(function(x){mx=Math.max(mx,serial(x.d.empId))});
 ls.forEach(function(l){var c=l.split(",").map(function(s){return s.trim().replace(/^"|"$/g,"")});if(!c[0])return;var ro=roleBy("n",c[1])||roleBy("n","Delivery Partner")||ROLES[0];mx++;
-ROS.push({d:Object.assign({},DEF,{name:c[0],role:ro.n,level:ro.l,empId:"KVD-"+ro.c+"-"+String(mx).padStart(3,"0"),phone:String(c[2]||"").replace(/\D/g,"").slice(-10),email:c[3]||"",branch:c[4]||DEF.branch,joined:t,issued:t,valid:plusYear(t),verify:D.verify,helpline:D.helpline}),p:null});n++});
+ROS.push({d:Object.assign({},DEF,{name:c[0],role:ro.n,level:ro.l,empId:"KVD-"+ro.c+"-"+String(mx).padStart(3,"0"),phone:String(c[2]||"").replace(/\D/g,"").slice(-10),email:c[3]||"",branch:c[4]||DEF.branch,vehicle:String(c[5]||"").toUpperCase().slice(0,16),joined:t,issued:t,valid:plusYear(t),verify:D.verify,helpline:D.helpline}),p:null});n++});
 saveRos();drawRos();toast(n+" employees imported. Add photos by opening each one.")};r.readAsText(f)});
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)$("mic").hidden=true;else $("mic").onclick=function(){var r=new SR();r.lang=$("lang").value;r.interimResults=false;r.onresult=function(e){$("paste").value=e.results[0][0].transcript};r.onerror=function(e){toast("Voice input: "+e.error)};r.start()};
 $("shr").onclick=function(){if(navigator.share)navigator.share({title:D.name+" | Kaavadi ID",url:LAST.url}).catch(function(){});else(navigator.clipboard?navigator.clipboard.writeText(LAST.url):Promise.reject()).then(function(){toast("Verify link copied")}).catch(function(){prompt("Verify link:",LAST.url)})};

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'"><script src="assets/theme.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kaavadi ID | Verifiable employee ID cards with AI</title>
 <meta name="description" content="Kaavadi ID Studio: signed full-data QR codes, Code 128 barcodes, roster printing and an AI assistant for delivery teams. Built by Nikhil Chary Sriramoju.">
 <meta name="keywords" content="employee ID card generator, signed QR code, barcode, verification, agentic AI, RAG, delivery, Kaavadi, Nikhil Chary Sriramoju">
@@ -13,10 +13,10 @@
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="nav" id="nav" aria-label="Main"><a class="logo" href="#top">KAAVADI<i>.</i></a>
-<div class="links"><a href="#platform">Platform</a><a href="#how">How it works</a><a href="#about">Credentials</a><a href="#projects">Projects</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
-<div class="nr"><button class="kbd" id="kbd" aria-label="Quick search">Search &nbsp;Ctrl K</button><a class="navcta" href="studio.html">Open ID Studio</a></div>
+<div class="links"><a href="#platform">Platform</a><a href="#how">How it works</a><a href="#app">App</a><a href="#about">Credentials</a><a href="#projects">Projects</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
+<div class="nr"><button class="tt" data-theme-toggle aria-label="Change theme">Theme</button><button class="kbd" id="kbd" aria-label="Quick search">Search &nbsp;Ctrl K</button><a class="navcta" href="studio.html">Open ID Studio</a></div>
 <button class="mb" id="mb" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></nav>
-<div class="mnav" id="mnav"><a href="#platform">Platform</a><a href="#how">How it works</a><a href="#about">Credentials</a><a href="#projects">Projects</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="studio.html" style="color:hsl(119 99% 46%)">Open ID Studio</a></div>
+<div class="mnav" id="mnav"><a href="#platform">Platform</a><a href="#how">How it works</a><a href="#app">App</a><a href="#about">Credentials</a><a href="#projects">Projects</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="studio.html" style="color:hsl(119 99% 46%)">Open ID Studio</a></div>
 <main id="main">
 <section class="hero" id="top"><div class="hbg" id="hbg"></div><div class="ov"></div>
 <button class="t3d" id="t3d" aria-pressed="true" aria-label="Toggle 3D background">3D on</button>
@@ -42,6 +42,10 @@
 <div class="flow"><div class="gc node rv"><b>ID Studio</b><small>Browser. Builds, signs and prints cards.</small></div><div class="arrow">&rarr;</div><div class="gc node rv"><b>Signed QR + barcode</b><small>Deflate + ECDSA P-256 + Code 128</small></div><div class="arrow">&rarr;</div><div class="gc node rv"><b>Verify page</b><small>Checks the signature on the phone. No server.</small></div></div>
 <div class="gc node rv" style="margin-top:.8rem"><b>AI layer: browser keys, Cloudflare Worker or FastAPI</b><small>Agent with tools, RAG over your policies, vision photo review and auto-detected models for Groq, Gemini and Anthropic, with fallback. The Worker proxy keeps keys off the page.</small></div></section>
 
+<section class="sec" id="app" style="padding-top:2rem"><p class="eb rv">The Kaavadi app</p><h2 class="h2 rv">Everything local, delivered fast</h2><p class="lead rv">Order food, groceries, print and xerox, PAN card services and more from local shops. Kaavadi delivery partners bring it to your door, and every partner carries a verifiable Kaavadi ID.</p>
+<div class="chips2 rv"><span>Fast food</span><span>Tiffins</span><span>Juices</span><span>Pulao</span><span>Fresh chicken</span><span>Buffalo milk</span><span>Home pickles</span><span>Print store</span><span>PAN card services</span><span>Groceries</span></div>
+<div class="grid g3" style="margin-top:1.4rem"><div class="gc rv"><h3 style="margin-top:0">Local shops, one app</h3><p>Food, grocery, print and everyday services from your neighbourhood in a single place.</p></div><div class="gc rv" style="--d:.06s"><h3 style="margin-top:0">Wallet and subscriptions</h3><p>A wallet, subscriptions and saved addresses make repeat orders quick.</p></div><div class="gc rv" style="--d:.12s"><h3 style="margin-top:0">CoBuy and Refer &amp; Earn</h3><p>Share Kaavadi with friends and neighbours and get rewarded.</p></div><div class="gc rv" style="--d:.18s"><h3 style="margin-top:0">Your look, your way</h3><p>Light, dark or system theme, with a customizable colour theme.</p></div><div class="gc rv" style="--d:.24s"><h3 style="margin-top:0">Help built in</h3><p>An in-app assistant and a support line on 9666918823.</p></div><div class="gc rv" style="--d:.3s"><h3 style="margin-top:0">Trusted delivery partners</h3><p>Scan the QR on a partner's ID card to confirm who they are, in English or Telugu.</p></div></div>
+<div class="btns rv" style="margin-top:1.6rem"><a class="b g" href="https://play.google.com/store/apps/details?id=com.rupeecom_yrvfwnqa.fresh" target="_blank" rel="noopener">Get the app</a><a class="b o" href="tel:+919666918823">Call support</a></div></section>
 <section class="sec" id="about"><p class="eb rv">Credentials</p><h2 class="h2 rv">The builder behind it</h2><p class="lead rv">Final-year CSE student, AI/ML and security systems builder, and Manager at Kaavadi.</p>
 <div class="grid g2"><div><div class="gc rv"><div class="me"><img src="assets/photo.jpg" alt="Nikhil Chary Sriramoju" width="76" height="76" loading="lazy"><div><h3>Nikhil Chary Sriramoju</h3><p>Manager, Kaavadi &middot; Thorrur, Telangana</p></div></div>
 <div class="stats"><div class="stat"><b data-count="150" data-suffix="+">150+</b><small>Repositories</small></div><div class="stat"><b data-count="2">2</b><small>Internships</small></div><div class="stat"><b data-count="3">3</b><small>Certifications</small></div><div class="stat"><b data-count="2027">2027</b><small>B.Tech batch</small></div></div>

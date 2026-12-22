@@ -9,6 +9,9 @@ Verifiable employee ID cards for Kaavadi Quick Express Delivery: full-data signe
 
 ![Front and back preview](preview.png)
 
+## Highlights in 9.0
+Light / Dark / System theme, optional vehicle number for delivery partners, Telugu verify page, Kaavadi app section on the landing page.
+
 ## Docs
 [Deploy guide](docs/DEPLOY.md) | [Architecture](docs/ARCHITECTURE.md) | [Security](docs/SECURITY.md) | [Changelog](CHANGELOG.md)
 
@@ -81,7 +84,7 @@ node tests/links.js                # every link, asset, anchor, manifest and ser
 pytest backend -q                  # FastAPI backend
 npm i --no-save puppeteer-core @sparticuz/chromium
 python3 -m http.server 8765 &      # then:
-node tests/e2e.js                  # 68 real-browser checks: forms, templates, roster, CSV, AI (mocked), print PDFs, verify flow, responsive
+node tests/e2e.js                  # 81 real-browser checks: forms, templates, roster, CSV, AI (mocked), print PDFs, verify flow, responsive
 ```
 GitHub Actions runs these on every push (`.github/workflows/test.yml`).
 

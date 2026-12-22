@@ -140,6 +140,23 @@ await ev(c1,()=>document.querySelector('[data-t="card"]').click());await(await c
 ok("cloud: CNN button appears when the Worker is configured",await ev(c1,()=>!document.getElementById("pcnn").hidden));
 await ev(c1,()=>document.getElementById("pcnn").click());await sl(1200);const cnn=await ev(c1,()=>document.getElementById("pres").textContent);ok("cloud: CNN result rows (one person, size, centred)",/Exactly one person: found 1/.test(cnn)&&/Subject size/.test(cnn)&&/Centred/.test(cnn)&&/suit/.test(cnn),cnn.slice(-200));
 ok("cloud: no JS errors in studio or verify",c1.errs.length===0,c1.errs.join("|"));await c1.close();
+
+/* ---------- v9: vehicle, Telugu verify page, theme ---------- */
+let f9=await page(1366,900);await f9.goto(BASE+"/studio.html",{waitUntil:"load"});await sl(1500);
+await ev(f9,()=>{const i=[...document.querySelectorAll("#form label")].find(x=>x.textContent.startsWith("Vehicle")).querySelector("input");i.value="ts 36 ab 1234";i.dispatchEvent(new Event("input",{bubbles:true}))});await sl(600);
+ok("vehicle: uppercased and shown on the card instead of branch",await ev(f9,()=>/Vehicle\s*: TS 36 AB 1234/.test(document.querySelector(".kv").textContent)&&!/Branch/.test(document.querySelector(".kv").textContent)),await ev(f9,()=>document.querySelector(".kv").textContent));
+const u9=await ev(f9,()=>KID.url()),k9=await ev(f9,()=>JSON.parse(localStorage.getItem("kaavadi-key")));
+const v9=await vp(u9,{[k9.kid]:k9.pub});ok("vehicle: appears on the verify page",/VERIFIED EMPLOYEE/.test(v9.t)&&/TS 36 AB 1234/.test(v9.t),v9.t.slice(0,200));
+await v9.q.evaluate(()=>document.getElementById("lg").click());await sl(700);
+const te=await v9.q.evaluate(()=>document.querySelector(".badge").textContent+"|"+[...document.querySelectorAll("dt")].map(x=>x.textContent).join(","));ok("verify: Telugu toggle translates status and labels",/ధృవీకరించబడిన ఉద్యోగి/.test(te)&&/పేరు/.test(te)&&/వాహనం/.test(te),te.slice(0,140));
+await v9.q.evaluate(()=>document.getElementById("lg").click());await sl(600);ok("verify: switches back to English",/VERIFIED EMPLOYEE/.test(await v9.q.evaluate(()=>document.querySelector(".badge").textContent)));
+await v9.q.evaluate(()=>{localStorage.setItem("kaavadi-theme","light")});await v9.q.reload({waitUntil:"load"});await sl(900);
+ok("theme: light theme applies and the badge stays readable",await v9.q.evaluate(()=>{const b=getComputedStyle(document.querySelector(".badge")),bg=getComputedStyle(document.body).backgroundColor;return document.documentElement.dataset.theme==="light"&&bg!=="rgb(11, 13, 24)"&&b.color!==b.backgroundColor}));
+await v9.q.screenshot({path:OUT+"/verify-light.png"});await v9.q.evaluate(()=>{localStorage.removeItem("kaavadi-theme")});await v9.q.close();
+await f9.evaluate(()=>{localStorage.setItem("kaavadi-theme","system")});
+const cyc=await f9.evaluate(()=>{const o=[];localStorage.removeItem("kaavadi-theme");for(let i=0;i<3;i++){KTheme.cycle();o.push(KTheme.mode())}return o.join(">")});ok("theme: cycle goes light > dark > system",cyc==="light>dark>system",cyc);
+await f9.evaluate(()=>{const b=document.querySelector("[data-theme-toggle]");b.click()});ok("theme: the toggle button changes the page theme",await f9.evaluate(()=>document.documentElement.dataset.mode==="light"&&/Light/.test(document.querySelector("[data-theme-toggle]").textContent)));
+await f9.evaluate(()=>{localStorage.removeItem("kaavadi-theme")});await f9.close();
 /* ---------- LANDING ---------- */
 let l=await page(1366,800);await l.goto(BASE+"/index.html",{waitUntil:"load"});await sl(1800);
 ok("landing: no JS errors",l.errs.length===0,l.errs.join("|"));
@@ -149,8 +166,10 @@ await l.keyboard.type("faq");await l.keyboard.press("Enter");await sl(700);ok("l
 await ev(l,()=>{const b=document.getElementById("t3d");b.click()});ok("landing: 3D toggle removes viewer",await ev(l,()=>!document.querySelector("#hbg spline-viewer")));
 await ev(l,()=>window.scrollTo(0,99999));await sl(600);ok("landing: scroll progress bar fills",await ev(l,()=>/scaleX\((0\.9|1)/.test(document.querySelector(".prog").style.transform)),await ev(l,()=>document.querySelector(".prog").style.transform));
 await ev(l,async()=>{for(let y=0;y<document.body.scrollHeight;y+=300){window.scrollTo(0,y);await new Promise(r=>setTimeout(r,120))}});ok("landing: all reveal blocks visible after scroll",await l.waitForFunction(()=>document.querySelectorAll(".rv:not(.in)").length===0,{timeout:6000}).then(()=>true,()=>false));
+ok("landing: Kaavadi app section with six feature cards",await ev(l,()=>document.querySelectorAll("#app .gc").length===6&&!!document.querySelector("#app a[href*=\"play.google.com\"]")));
 await l.close();
 for(const [w,h,tag] of [[390,844,"m"],[820,1100,"t"],[1366,768,"d"]]){const q=await page(w,h);await q.goto(BASE+"/studio.html",{waitUntil:"load"});await sl(1300);
  const ovf=await ev(q,()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);ok(`responsive studio ${w}px: no horizontal overflow`,ovf<=1,ovf+" "+(ovf>1?await ev(q,()=>{const W=document.documentElement.clientWidth;return [...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>W+1&&getComputedStyle(e).position!=="fixed"&&e.offsetParent!==null).slice(0,5).map(e=>e.tagName+"."+e.className+"#"+e.id+":"+Math.round(e.getBoundingClientRect().right)).join(" ")}):""));await q.screenshot({path:`${OUT}/studio-${tag}.png`,fullPage:false});await q.close();
  const q2=await page(w,h);await q2.goto(BASE+"/index.html",{waitUntil:"load"});await sl(1300);const o2=await ev(q2,()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);ok(`responsive landing ${w}px: no horizontal overflow`,o2<=1,o2);await q2.screenshot({path:`${OUT}/land-${tag}.png`});await q2.close()}
+for(const [w,h,tag] of [[390,844,"m"],[1366,768,"d"]]){for(const pg of ["studio","index"]){const q=await page(w,h);await q.evaluateOnNewDocument(()=>{try{localStorage.setItem("kaavadi-theme","light")}catch(e){}});await q.goto(BASE+"/"+pg+".html",{waitUntil:"load"});await sl(1400);const o=await ev(q,()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);ok(`light theme ${pg} ${w}px: no overflow, light background`,o<=1&&await ev(q,()=>document.documentElement.dataset.theme==="light"),o);await q.screenshot({path:`${OUT}/light-${pg}-${tag}.png`});await q.close()}}
 console.log(`\n${pass} passed, ${fail} failed`);await br.close();process.exit(fail?1:0)})().catch(e=>{console.log("HARNESS ERROR",e);process.exit(2)});

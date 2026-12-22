@@ -1,27 +1,35 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'"><script src="assets/theme.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verify ID | Kaavadi</title><meta name="robots" content="noindex"><meta name="theme-color" content="#424661">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b0d18;color:#e6e8f2;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{padding:14px 16px;border-bottom:1px solid #2c3050;display:flex;justify-content:space-between;align-items:center}header b{color:#fff}header a{color:#9aa0bd;font-size:13px;text-decoration:none}
+:root{--bg:#0b0d18;--tx:#e6e8f2;--bd:#2c3050;--mu:#9aa0bd;--sf:#14172b;--hd:#fff;--btn:#424661;--okb:#12351f;--okc:#4ade80;--okd:#1f6b3b;--badb:#3a1416;--badc:#f87171;--badd:#7a2a2f;--wb:#3a2e12;--wc:#fbbf24;--wd:#7a6020}
+:root[data-theme=light]{--bg:#f6f7fb;--tx:#16192b;--bd:#d9dce8;--mu:#5b6078;--sf:#fff;--hd:#16192b;--btn:#424661;--okb:#dcfce7;--okc:#166534;--okd:#86efac;--badb:#fee2e2;--badc:#991b1b;--badd:#fca5a5;--wb:#fef3c7;--wc:#92400e;--wd:#fcd34d;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header b{color:var(--hd)}header a{color:var(--mu);font-size:13px;text-decoration:none}header .r{display:flex;gap:10px;align-items:center}
+.sm{background:transparent;border:1px solid var(--bd);color:var(--mu);border-radius:99px;padding:4px 12px;font-size:12px;margin:0;cursor:pointer}
 main{max-width:520px;margin:0 auto;padding:20px 16px}
 .badge{border-radius:14px;padding:18px;text-align:center;font-size:20px;font-weight:700;margin-bottom:16px}
-.ok{background:#12351f;color:#4ade80;border:1px solid #1f6b3b}.bad{background:#3a1416;color:#f87171;border:1px solid #7a2a2f}.warn{background:#3a2e12;color:#fbbf24;border:1px solid #7a6020}
+.ok{background:var(--okb);color:var(--okc);border:1px solid var(--okd)}.bad{background:var(--badb);color:var(--badc);border:1px solid var(--badd)}.warn{background:var(--wb);color:var(--wc);border:1px solid var(--wd)}
 .badge small{display:block;font-size:12px;font-weight:400;margin-top:6px;opacity:.85}
-dl{margin:0;background:#14172b;border:1px solid #2c3050;border-radius:12px;padding:6px 14px}dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #2c3050;font-size:14px}dl div:last-child{border:0}dt{color:#9aa0bd}dd{margin:0;text-align:right;word-break:break-all;font-weight:600}
-button,input{font:inherit;border-radius:8px;border:1px solid #2c3050;background:#14172b;color:#fff;padding:10px 14px}button{background:#424661;cursor:pointer;margin:6px 6px 0 0}
-video{width:100%;border-radius:12px;margin-top:12px}p.n{color:#9aa0bd;font-size:13px}a.rep{display:inline-block;margin:0 0 14px;color:#fbbf24;font-size:13px}
+dl{margin:0;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:6px 14px}dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px}dl div:last-child{border:0}dt{color:var(--mu)}dd{margin:0;text-align:right;word-break:break-all;font-weight:600}
+button,input{font:inherit;border-radius:8px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:10px 14px}button{background:var(--btn);color:#fff;cursor:pointer;margin:6px 6px 0 0}
+video{width:100%;border-radius:12px;margin-top:12px}p.n{color:var(--mu);font-size:13px}a.rep{display:inline-block;margin:0 0 14px;color:var(--wc);font-size:13px}
 </style></head><body>
-<header><b>Kaavadi ID verification</b><span><a href="./">Home</a> &nbsp; <a href="studio.html">ID Studio</a></span></header>
+<header><b>Kaavadi ID verification</b><span class="r"><button class="sm" id="lg" type="button">తెలుగు</button><button class="sm" data-theme-toggle type="button">Theme</button><a href="./">Home</a><a href="studio.html">ID Studio</a></span></header>
 <main id="out"></main>
 <script src="config.js"></script><script src="assets/idcore.js"></script>
 <script>
 (function(){
 var out=document.getElementById("out");
+var LANG=(function(){try{return localStorage.getItem("kaavadi-lang")||"en"}catch(e){return"en"}})();
+var TE={"VERIFIED EMPLOYEE":"ధృవీకరించబడిన ఉద్యోగి","EXPIRED CARD":"గడువు ముగిసిన కార్డ్","REVOKED CARD":"రద్దు చేసిన కార్డ్","UNVERIFIED CARD":"ధృవీకరించని కార్డ్","DO NOT TRUST: data was altered":"నమ్మవద్దు: డేటా మార్చబడింది","Invalid or damaged code":"చెల్లని లేదా దెబ్బతిన్న కోడ్","Scan an ID card":"ID కార్డ్ స్కాన్ చేయండి","Signature":"సంతకం","SIGNATURE VALID":"సంతకం సరైనది","UNKNOWN SIGNER":"తెలియని సంతకందారు","UNSIGNED":"సంతకం లేదు","TAMPERED":"మార్పు చేయబడింది","The card could not be matched to a trusted signing key":"ఈ కార్డ్ నమ్మకమైన సంతకం కీతో సరిపోలలేదు","This card was revoked. Do not accept it.":"ఈ కార్డ్ రద్దు చేయబడింది. దీన్ని అంగీకరించవద్దు.","Revocation check: clear":"రద్దు తనిఖీ: సరే","Revocation check unavailable":"రద్దు తనిఖీ అందుబాటులో లేదు","Report this card to Kaavadi support":"ఈ కార్డ్‌ను కావడి సపోర్ట్‌కు రిపోర్ట్ చేయండి","Name":"పేరు","Employee ID":"ఉద్యోగి ID","Designation":"హోదా","Access level":"యాక్సెస్ స్థాయి","Phone":"ఫోన్","Email":"ఈమెయిల్","Branch":"బ్రాంచ్","Vehicle":"వాహనం","Joined":"చేరిన తేదీ","Issued":"జారీ తేదీ","Valid till":"చెల్లుబాటు వరకు"};
+function tr(s){if(LANG!=="te")return s;if(TE[s])return TE[s];var m=String(s).match(/^Signature: (.*)$/);return m?TE.Signature+": "+tr(m[1]):s}
+var lgb=document.getElementById("lg");function lgl(){lgb.textContent=LANG==="te"?"English":"తెలుగు";document.documentElement.lang=LANG==="te"?"te":"en"}lgl();
+lgb.onclick=function(){LANG=LANG==="te"?"en":"te";try{localStorage.setItem("kaavadi-lang",LANG)}catch(e){}lgl();out.innerHTML="";main()};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function dl(rows){var d=el("dl");rows.forEach(function(r){if(!r[1])return;var w=el("div");w.appendChild(el("dt",0,r[0]));w.appendChild(el("dd",0,r[1]));d.appendChild(w)});return d}
+function dl(rows){var d=el("dl");rows.forEach(function(r){if(!r[1])return;var w=el("div");w.appendChild(el("dt",0,tr(r[0])));w.appendChild(el("dd",0,r[1]));d.appendChild(w)});return d}
 function pd(s){var m=String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?new Date(+m[3],+m[2]-1,+m[1],23,59,59):null}
-function badge(c,t,s){var b=el("div","badge "+c,t);if(s)b.appendChild(el("small",0,s));return b}
+function badge(c,t,s){var b=el("div","badge "+c,tr(t));if(s)b.appendChild(el("small",0,s));return b}
 function tools(){var w=el("div");
 if("BarcodeDetector" in window){var b=el("button",0,"Scan QR or barcode");b.onclick=scan;w.appendChild(b)}else w.appendChild(el("p","n","Camera scanning is not supported in this browser. Use your phone camera app to scan the QR code."));
 var i=el("input");i.placeholder="Or type the 18 barcode digits";i.inputMode="numeric";i.maxLength=18;i.oninput=function(){if(i.value.length===18)showBar(i.value)};w.appendChild(i);out.appendChild(w)}
@@ -34,16 +42,16 @@ async function main(){var h=location.hash.slice(1);if(!h){out.appendChild(badge(
 try{var o=await IDCore.unpack(h),f=JSON.parse(o.m),keys={};try{keys=await(await fetch("keys.json",{cache:"no-store"})).json()}catch(e){}
 var sig="UNSIGNED",cls="warn";
 if(o.g&&o.k){var pub=keys[o.k];if(!pub){sig="UNKNOWN SIGNER";cls="warn"}else{var ok=await IDCore.verify(pub,o.m,o.g);sig=ok?"SIGNATURE VALID":"TAMPERED";cls=ok?"ok":"bad"}}
-var ex=pd(f.x),expired=ex&&ex<new Date(),title,c=cls,sub="Signature: "+sig;
-if(cls==="bad"){title="DO NOT TRUST: data was altered"}else if(expired){title="EXPIRED CARD";c="bad"}else if(cls==="ok"){title="VERIFIED EMPLOYEE"}else{title="UNVERIFIED CARD";sub+=". The card could not be matched to a trusted signing key."}
+var ex=pd(f.x),expired=ex&&ex<new Date(),title,c=cls,S=["Signature: "+sig];
+if(cls==="bad"){title="DO NOT TRUST: data was altered"}else if(expired){title="EXPIRED CARD";c="bad"}else if(cls==="ok"){title="VERIFIED EMPLOYEE"}else{title="UNVERIFIED CARD";S.push("The card could not be matched to a trusted signing key")}
 var px=String(window.KAAVADI_PROXY||"").replace(/\/$/,""),rv=null;
 if(px){try{var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},3500),rr=await fetch(px+"/status/"+encodeURIComponent(f.id),{signal:ac.signal});clearTimeout(tm);if(rr.ok){var rj=await rr.json();if(rj.available!==false)rv=rj.revoked?"revoked":"clear"}else rv="offline"}catch(e){rv="offline"}}
-if(rv==="revoked"){title="REVOKED CARD";c="bad";sub="This card was revoked. Do not accept it. "+sub}
-else if(rv==="clear")sub+=" | Revocation check: clear";else if(rv==="offline")sub+=" | Revocation check unavailable";
+if(rv==="revoked"){title="REVOKED CARD";c="bad";S.unshift("This card was revoked. Do not accept it.")}
+else if(rv==="clear")S.push("Revocation check: clear");else if(rv==="offline")S.push("Revocation check unavailable");
 if(px){var res=cls==="bad"?"TAMPERED":rv==="revoked"?"REVOKED":expired?"EXPIRED":cls==="ok"?"VERIFIED":"UNVERIFIED";try{fetch(px+"/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:f.id,result:res})}).catch(function(){})}catch(e){}}
-out.appendChild(badge(c,title,sub));
-if(!/^VERIFIED/.test(title)){var ra=el("a","rep","Report this card to Kaavadi support");ra.href="https://wa.me/919666918823?text="+encodeURIComponent("Card check problem: "+String(f.id).slice(0,30)+" ("+title+")");ra.target="_blank";ra.rel="noopener";out.appendChild(ra)}
-out.appendChild(dl([["Name",f.n],["Employee ID",f.id],["Designation",f.r],["Access level",f.l],["Phone",f.p],["Email",f.e],["Branch",f.b],["Joined",f.j],["Issued",f.s],["Valid till",f.x]]));
+out.appendChild(badge(c,title,S.map(tr).join(" | ")));
+if(!/^VERIFIED/.test(title)){var ra=el("a","rep",tr("Report this card to Kaavadi support"));ra.href="https://wa.me/919666918823?text="+encodeURIComponent("Card check problem: "+String(f.id).slice(0,30)+" ("+title+")");ra.target="_blank";ra.rel="noopener";out.appendChild(ra)}
+out.appendChild(dl([["Name",f.n],["Employee ID",f.id],["Designation",f.r],["Access level",f.l],["Phone",f.p],["Email",f.e],["Branch",f.b],["Vehicle",f.vh],["Joined",f.j],["Issued",f.s],["Valid till",f.x]]));
 out.appendChild(el("p","n","All data is read from the QR code itself and the signature is checked on this device."+(px?" For the revocation check and scan log, only the employee ID and the result are sent to Kaavadi's own Cloudflare Worker.":" Nothing is sent to a server.")));tools()}
 catch(e){out.appendChild(badge("bad","Invalid or damaged code"));tools()}}
 main()})();
